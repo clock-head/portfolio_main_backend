@@ -36,6 +36,7 @@ module.exports = {
     createCheckoutSession: async (req, res) => {
         const user = req.user;
         const { consultationId, amount } = req.body;
+        console.log(consultationId);
         console.log('unit_amount', amount);
         if (!user) {
             return res.json({
