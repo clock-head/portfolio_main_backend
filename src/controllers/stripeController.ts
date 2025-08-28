@@ -43,7 +43,7 @@ module.exports = {
     const user = req.user;
     const { consultationId, amount } = req.body;
 
-    console.log(amount);
+    console.log('unit_amount', amount);
 
     if (!user) {
       return res.json({
