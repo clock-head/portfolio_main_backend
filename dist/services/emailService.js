@@ -8,15 +8,16 @@ const models_1 = require("../models");
 const SibApiV3Sdk = require('@sendinblue/client');
 const brevoClient = new SibApiV3Sdk.TransactionalEmailsApi();
 brevoClient.setApiKey(SibApiV3Sdk.TransactionalEmailsApiApiKeys.apiKey, process.env.BREVO_API_KEY);
-async function sendEmail({ to, subject, htmlContent, senderName = 'Operator', senderEmail = 'operator@clockhead.dev', }) {
+async function sendEmail({ to, subject, htmlContent, textContent = 'View this email in an HTML-capable client.', senderName = 'Operator', senderEmail = 'operator@clockhead.dev', }) {
     try {
         const response = await brevoClient.sendTransacEmail({
             sender: { name: senderName, email: senderEmail },
             to: [{ email: to }],
             subject,
             htmlContent,
+            textContent,
         });
-        console.log('Email sent:', response.messageId || response);
+        console.log('Email sent:', response.body.messageId || response);
         return response;
     }
     catch (error) {

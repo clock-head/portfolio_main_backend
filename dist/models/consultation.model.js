@@ -55,6 +55,16 @@ __decorate([
     __metadata("design:type", Boolean)
 ], Consultation.prototype, "hasRescheduled", void 0);
 __decorate([
+    (0, sequelize_typescript_1.AllowNull)(false),
+    (0, sequelize_typescript_1.Column)({ type: sequelize_typescript_1.DataType.BOOLEAN, field: 'is_paid' }),
+    __metadata("design:type", Boolean)
+], Consultation.prototype, "isPaid", void 0);
+__decorate([
+    (0, sequelize_typescript_1.AllowNull)(false),
+    (0, sequelize_typescript_1.Column)({ type: sequelize_typescript_1.DataType.INTEGER, field: 'charge_amount' }),
+    __metadata("design:type", Number)
+], Consultation.prototype, "chargeAmount", void 0);
+__decorate([
     (0, sequelize_typescript_1.AllowNull)(true),
     (0, sequelize_typescript_1.Column)(sequelize_typescript_1.DataType.TIME),
     __metadata("design:type", String)

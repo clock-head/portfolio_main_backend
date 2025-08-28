@@ -14,6 +14,7 @@ router.get('/available-dates', consultationController.getAvailableDates);
 router.get('/available-timeslots', consultationController.getAvailableTimeSlots);
 // Submit a new booking (guarded by auth middleware)
 router.post('/create', auth_1.requireAuth, consultationController.createConsultation);
+router.post('/contact', consultationController.contact);
 // Change Consultation status
 router.patch('/change-consultation-status/:consultationId', auth_1.requireOperatorAuth, consultationController.changeConsultationStatus);
 // (Optional) Get current user's booking

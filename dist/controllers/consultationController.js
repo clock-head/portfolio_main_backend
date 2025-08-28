@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 const consultation_utils_1 = require("../utils/consultation.utils");
+const emailService_1 = require("../services/emailService");
 const { getUserSession, getUser } = require('../services/authService');
 const { getConsultationByPk, getConfirmedConsultationsForDate, getRecentConsultations, getActiveConsultation, getAttendedConsultations, getUserConsultations, rescheduleConsultation, createNewConsultation, } = require('../repositories/consultation.repositories');
 const { getWorksprintsForDate, createNewWorksprint, } = require('../repositories/worksprints.repositories');
@@ -18,6 +19,7 @@ module.exports = {
         try {
             const { selectedDate, startTime, endTime, timeZone } = req.body;
             const utcDate = new Date();
+            let chargeAmount = 0;
             // should be provided by auth middleware.
             const user = req.user;
             // const rawToken = req.cookies?.session_token;
@@ -80,6 +82,7 @@ module.exports = {
                 if (first && second) {
                     const twoCancelled = await verifyTwoCancelled([first, second]);
                     const today = localDate;
+                    chargeAmount = 5000;
                     if (twoCancelled) {
                         const oneWeekAgo = localDate;
                         oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
@@ -166,6 +169,8 @@ module.exports = {
                 endTime: endTime,
                 resolutionStatus: 'pending',
                 hasRescheduled: false,
+                chargeAmount: chargeAmount,
+                isPaid: false,
                 notes: null,
             };
             const newConsultation = await createNewConsultation(consultation);
@@ -176,6 +181,35 @@ module.exports = {
         catch (err) {
             console.error('[Create Booking Error]', err);
             return res.status(500).json({ message: `Internal server error ${err}.` });
+        }
+    },
+    async contact(req, res) {
+        try {
+            const { name, email, message } = req.body;
+            // Validate input
+            if (!name || !email || !message) {
+                return res.status(400).json({ error: 'All fields are required.' });
+            }
+            // Here you would typically send the message to an email service or save it to a database
+            // For this example, we'll just log it to the console
+            console.log(`Contact form submitted by ${name} (${email}): ${message}`);
+            (0, emailService_1.sendEmail)({
+                to: 'operator@clockhead.dev',
+                subject: 'Contact Form Submission',
+                htmlContent: `<p>Name: ${name}</p><p>Email: ${email}</p><p>Message: ${message}</p>`,
+                senderName: name,
+                senderEmail: 'operator@clockhead.dev',
+            });
+            return res.status(200).json({
+                success: true,
+                message: 'Contact form submitted successfully.',
+            });
+        }
+        catch (error) {
+            console.error('Error handling contact form:', error);
+            return res
+                .status(500)
+                .json({ error: 'An error occurred while processing your request.' });
         }
     },
     changeConsultationStatus: async (req, res) => {
@@ -232,6 +266,7 @@ module.exports = {
                 return res.status(404).json({ message: 'User not found.' });
             }
             const consultation = await getActiveConsultation(user.user_id);
+            console.log(consultation);
             if (!consultation) {
                 return res.status(404).json({ message: 'No active booking found.' });
             }
