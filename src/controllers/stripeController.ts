@@ -43,6 +43,8 @@ module.exports = {
     const user = req.user;
     const { consultationId, amount } = req.body;
 
+    console.log(amount);
+
     if (!user) {
       return res.json({
         status: 404,
