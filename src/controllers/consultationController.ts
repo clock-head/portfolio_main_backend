@@ -364,6 +364,7 @@ module.exports = {
       }
 
       const consultation = await getActiveConsultation(user.user_id);
+      console.log(consultation);
 
       if (!consultation) {
         return res.status(404).json({ message: 'No active booking found.' });
