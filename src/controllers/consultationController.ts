@@ -4,6 +4,8 @@ import {
   generateAvailableTimeSlots,
 } from '../utils/consultation.utils';
 
+import { sendEmail } from '../services/emailService';
+
 const { getUserSession, getUser } = require('../services/authService');
 
 const {
@@ -52,6 +54,7 @@ module.exports = {
     try {
       const { selectedDate, startTime, endTime, timeZone } = req.body;
       const utcDate = new Date();
+      let chargeAmount = 0;
 
       // should be provided by auth middleware.
       const user = req.user;
@@ -135,6 +138,7 @@ module.exports = {
         if (first && second) {
           const twoCancelled = await verifyTwoCancelled([first, second]);
           const today = localDate;
+          chargeAmount = 5000;
 
           if (twoCancelled) {
             const oneWeekAgo = localDate;
@@ -245,6 +249,8 @@ module.exports = {
         endTime: endTime,
         resolutionStatus: 'pending',
         hasRescheduled: false,
+        chargeAmount: chargeAmount,
+        isPaid: false,
         notes: null,
       };
 
@@ -256,6 +262,38 @@ module.exports = {
     } catch (err) {
       console.error('[Create Booking Error]', err);
       return res.status(500).json({ message: `Internal server error ${err}.` });
+    }
+  },
+
+  async contact(req: CustomRequest, res: CustomResponse) {
+    try {
+      const { name, email, message } = req.body;
+
+      // Validate input
+      if (!name || !email || !message) {
+        return res.status(400).json({ error: 'All fields are required.' });
+      }
+
+      // Here you would typically send the message to an email service or save it to a database
+      // For this example, we'll just log it to the console
+      console.log(`Contact form submitted by ${name} (${email}): ${message}`);
+      sendEmail({
+        to: 'operator@clockhead.dev',
+        subject: 'Contact Form Submission',
+        htmlContent: `<p>Name: ${name}</p><p>Email: ${email}</p><p>Message: ${message}</p>`,
+        senderName: name,
+        senderEmail: 'operator@clockhead.dev',
+      });
+
+      return res.status(200).json({
+        success: true,
+        message: 'Contact form submitted successfully.',
+      });
+    } catch (error) {
+      console.error('Error handling contact form:', error);
+      return res
+        .status(500)
+        .json({ error: 'An error occurred while processing your request.' });
     }
   },
 

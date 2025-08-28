@@ -17,6 +17,8 @@ router.get(
 // Submit a new booking (guarded by auth middleware)
 router.post('/create', requireAuth, consultationController.createConsultation);
 
+router.post('/contact', consultationController.contact);
+
 // Change Consultation status
 router.patch(
   '/change-consultation-status/:consultationId',

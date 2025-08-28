@@ -68,6 +68,14 @@ export class Consultation extends Model<
   @Column({ type: DataType.BOOLEAN, field: 'has_rescheduled' })
   hasRescheduled!: boolean;
 
+  @AllowNull(false)
+  @Column({ type: DataType.BOOLEAN, field: 'is_paid' })
+  isPaid!: boolean;
+
+  @AllowNull(false)
+  @Column({ type: DataType.INTEGER, field: 'charge_amount' })
+  chargeAmount!: number; // in cents
+
   @AllowNull(true)
   @Column(DataType.TIME)
   notes!: string;

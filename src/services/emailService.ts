@@ -14,14 +14,16 @@ interface emailInterface {
   to: string;
   subject: string;
   htmlContent: string;
-  senderName: string;
-  senderEmail: string;
+  textContent?: string;
+  senderName?: string;
+  senderEmail?: string;
 }
 
 export async function sendEmail({
   to,
   subject,
   htmlContent,
+  textContent = 'View this email in an HTML-capable client.',
   senderName = 'Operator',
   senderEmail = 'operator@clockhead.dev',
 }: emailInterface) {
@@ -31,9 +33,10 @@ export async function sendEmail({
       to: [{ email: to }],
       subject,
       htmlContent,
+      textContent,
     });
 
-    console.log('Email sent:', response.messageId || response);
+    console.log('Email sent:', response.body.messageId || response);
     return response;
   } catch (error: any) {
     console.error(
