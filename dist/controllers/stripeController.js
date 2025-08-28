@@ -35,9 +35,9 @@ module.exports = {
     },
     createCheckoutSession: async (req, res) => {
         const user = req.user;
-        const { consultationId, amount } = req.body;
+        const { consultationId, chargeAmount } = req.body;
         console.log(consultationId);
-        console.log('unit_amount', amount);
+        console.log('unit_amount', chargeAmount);
         if (!user) {
             return res.json({
                 status: 404,
@@ -58,7 +58,7 @@ module.exports = {
                             product_data: {
                                 name: 'Consultation Booking',
                             },
-                            unit_amount: amount, //
+                            unit_amount: chargeAmount, //
                         },
                         quantity: 1,
                     },
