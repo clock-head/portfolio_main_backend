@@ -19,7 +19,7 @@ module.exports = {
         try {
             const { selectedDate, startTime, endTime, timeZone } = req.body;
             const utcDate = new Date();
-            let chargeAmount = 0;
+            let chargeAmount = 100;
             // should be provided by auth middleware.
             const user = req.user;
             // const rawToken = req.cookies?.session_token;
