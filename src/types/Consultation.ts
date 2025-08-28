@@ -6,6 +6,8 @@ export interface ConsultationPayload {
   status: string;
   resolutionStatus: string;
   hasRescheduled: boolean;
+  chargeAmount: number;
+  isPaid: boolean;
   notes: string;
 }
 
@@ -17,5 +19,7 @@ export interface ConsultationCreationAttributes {
   status: 'pending' | 'confirmed' | 'attended' | 'cancelled';
   resolutionStatus: string;
   hasRescheduled: boolean;
+  chargeAmount: number;
+  isPaid: boolean;
   notes: string;
 }
