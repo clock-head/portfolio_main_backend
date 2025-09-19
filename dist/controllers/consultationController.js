@@ -253,6 +253,7 @@ module.exports = {
                 console.log('no raw token');
                 return res.status(401).json({ message: 'No session token found.' });
             }
+            console.log(rawToken);
             const tokenHash = crypto
                 .createHash('sha256')
                 .update(rawToken)
@@ -408,6 +409,7 @@ module.exports = {
                 ? new Date(year, month, 0).getDate() - day
                 : new Date(year, month, 0).getDate(); // does this get a number?
             const availableDates = (0, consultation_utils_1.generateWorkingDays)(startDate, daysInMonth, offsetDays);
+            console.log(availableDates);
             return res.status(200).json({ availableDates });
         }
         catch (err) {
