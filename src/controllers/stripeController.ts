@@ -43,9 +43,6 @@ module.exports = {
     const user = req.user;
     const { consultationId, chargeAmount } = req.body;
 
-    console.log(consultationId);
-    console.log('unit_amount', chargeAmount);
-
     if (!user) {
       return res.json({
         status: 404,
@@ -82,7 +79,7 @@ module.exports = {
         },
       });
 
-      console.log('[Stripe] Checkout session created:', session);
+      // console.log('[Stripe] Checkout session created:', session);
 
       return res.status(200).json({ checkoutUrl: session.url });
     } catch (error) {
