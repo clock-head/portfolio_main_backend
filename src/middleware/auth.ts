@@ -12,6 +12,7 @@ export const requireAuth = async (
   const rawToken = req.cookies?.session_token;
 
   if (!rawToken) {
+    console.log('no raw token');
     return res.status(401).json({ message: 'Authentication required.' });
   }
 

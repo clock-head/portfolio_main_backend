@@ -7,6 +7,7 @@ const models_1 = require("../models");
 const requireAuth = async (req, res, next) => {
     const rawToken = req.cookies?.session_token;
     if (!rawToken) {
+        console.log('no raw token');
         return res.status(401).json({ message: 'Authentication required.' });
     }
     try {
