@@ -342,8 +342,10 @@ module.exports = {
   getActiveConsultation: async (req: Request, res: Response) => {
     try {
       const rawToken = req.cookies?.session_token;
-      if (!rawToken)
+      if (!rawToken) {
+        console.log('no raw token');
         return res.status(401).json({ message: 'No session token found.' });
+      }
 
       const tokenHash = crypto
         .createHash('sha256')
