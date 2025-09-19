@@ -6,6 +6,7 @@ const models_1 = require("../models");
 // Middleware to protect routes
 const requireAuth = async (req, res, next) => {
     const rawToken = req.cookies?.session_token;
+    console.log(req.cookies);
     if (!rawToken) {
         console.log('no raw token');
         return res.status(401).json({ message: 'Authentication required.' });

@@ -10,6 +10,7 @@ export const requireAuth = async (
   next: NextFunction
 ) => {
   const rawToken = req.cookies?.session_token;
+  console.log(req.cookies);
 
   if (!rawToken) {
     console.log('no raw token');
