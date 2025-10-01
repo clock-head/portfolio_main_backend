@@ -509,7 +509,8 @@ module.exports = {
       const month = parseInt(req.query.month as string, 10); // current month passed in through frontend query params.
       const year = parseInt(req.query.year as string, 10); // current year passed in through frontend query params.
 
-      const utcDate = new Date(year, month, 0, 23, 59, 59, 999);
+      const utcDate = new Date();
+      const lastDate = new Date(year, month, 0, 23, 59, 59, 999);
       const timeZone = req.query.time_zone;
 
       console.log(req.query.month);
@@ -517,6 +518,8 @@ module.exports = {
       console.log(timeZone);
 
       const today = toZonedTime(utcDate, timeZone);
+      const lastDay = toZonedTime(lastDate, timeZone);
+
       const localDateFormatted = format(today, 'yyyy-MM-dd HH:mm:ssXXX', {
         timeZone,
       });
@@ -525,7 +528,7 @@ module.exports = {
 
       let offsetDays = 0;
 
-      if (Date.now() > utcDate.getTime()) {
+      if (today > lastDay) {
         console.log(Date.now());
         console.log(utcDate.getTime());
         return res.status(410).json({ message: 'date no longer available.' });
