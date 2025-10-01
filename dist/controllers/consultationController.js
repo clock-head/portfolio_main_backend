@@ -388,6 +388,11 @@ module.exports = {
             const year = parseInt(req.query.year, 10); // current year passed in through frontend query params.
             const day = today.getMonth() === month - 1 ? today.getDate() : 1;
             let offsetDays = 0;
+            if (Date.now() > utcDate.getTime()) {
+                console.log(Date.now());
+                console.log(utcDate.getTime());
+                return res.status(410).json({ message: 'date no longer available.' });
+            }
             if (isNaN(month) || isNaN(year)) {
                 return res.status(400).json({ message: 'Invalid query parameters.' });
             }
