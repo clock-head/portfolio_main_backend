@@ -509,6 +509,8 @@ module.exports = {
       const utcDate = new Date();
       const timeZone = req.query.time_zone;
 
+      console.log(timeZone);
+
       const today = toZonedTime(utcDate, timeZone);
       const localDateFormatted = format(today, 'yyyy-MM-dd HH:mm:ssXXX', {
         timeZone,
