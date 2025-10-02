@@ -45,7 +45,10 @@ const stripeRoutes = require('./routes/stripeRoutes');
             exposedHeaders: [],
         }));
         exports.app.options('*', cors({
-            origin: process.env.FRONTEND_ORIGIN,
+            origin: process.env.FRONTEND_DOMAIN ||
+                process.env.FRONTEND_ORIGIN ||
+                process.env.FRONTEND_SUBDOMAIN ||
+                'http://localhost:5173',
             credentials: true,
             methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
             allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
