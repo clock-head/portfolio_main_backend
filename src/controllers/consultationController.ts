@@ -528,11 +528,11 @@ module.exports = {
 
       let offsetDays = 0;
 
-      if (today > lastDay) {
-        console.log(Date.now());
-        console.log(utcDate.getTime());
-        return res.status(410).json({ message: 'date no longer available.' });
-      }
+      // if (today > lastDay) {
+      //   console.log(Date.now());
+      //   console.log(utcDate.getTime());
+      //   return res.status(410).json({ message: 'date no longer available.' });
+      // }
 
       if (isNaN(month) || isNaN(year)) {
         return res.status(400).json({ message: 'Invalid query parameters.' });
