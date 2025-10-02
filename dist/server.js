@@ -40,6 +40,15 @@ const stripeRoutes = require('./routes/stripeRoutes');
                 process.env.FRONTEND_SUBDOMAIN ||
                 'http://localhost:5173',
             credentials: true,
+            methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+            allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
+            exposedHeaders: [],
+        }));
+        exports.app.options('*', cors({
+            origin: process.env.FRONTEND_ORIGIN,
+            credentials: true,
+            methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+            allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
         }));
         exports.app.use(session({
             secret: process.env.SESSION_SECRET,
