@@ -68,6 +68,26 @@ export const sendVerificationEmail = async (
   });
 };
 
+export const sendRecoveryEmail = async (
+  to: string,
+  token: string,
+  senderName: string = 'Operator',
+  senderEmail: string = 'operator@clockhead.dev'
+) => {
+  const recoveryUrl = `https://clockhead.dev/reset-password?token=${token}`;
+  await sendEmail({
+    to,
+    subject: 'Reset your password',
+    htmlContent: `
+      <p>Hello,</p>
+      <p>Click below to reset your password</p>
+      <a href="${recoveryUrl}"> ${recoveryUrl} </a>
+    `,
+    senderName: senderName,
+    senderEmail: senderEmail,
+  });
+};
+
 export const generateVerificationToken = async (email: string) => {
   try {
     const user = await User.findOne({

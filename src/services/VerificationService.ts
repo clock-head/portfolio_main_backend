@@ -18,6 +18,7 @@ export class VerificationService {
     const attempt = await VerificationAttempt.findOne({
       where: { ip: this.ip },
     });
+
     return !!(
       attempt?.lockedUntil && isAfter(new Date(attempt.lockedUntil), new Date())
     );
