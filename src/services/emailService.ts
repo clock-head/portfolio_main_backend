@@ -74,7 +74,7 @@ export const sendRecoveryEmail = async (
   senderName: string = 'Operator',
   senderEmail: string = 'operator@clockhead.dev'
 ) => {
-  const recoveryUrl = `https://clockhead.dev/reset-password?token=${token}`;
+  const recoveryUrl = `https://clockhead.dev/reset-password?token=${token}&email=${to}`;
   await sendEmail({
     to,
     subject: 'Reset your password',
