@@ -11,6 +11,9 @@ router.post('/logout', requireAuth, authController.logout);
 router.get('/me', authController.getCurrentUser);
 router.patch('/verify-email', authController.verifyEmail);
 router.post('/send-verification-email', authController.sendVerificationEmail);
+router.options('/send-password-recovery-email', (req, res) => {
+  res.sendStatus(200);
+});
 router.post(
   '/send-password-recovery-email',
   authController.sendPasswordRecoveryEmail
