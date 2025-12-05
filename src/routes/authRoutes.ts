@@ -3,7 +3,6 @@ const router = express.Router();
 const authController = require('../controllers/authController');
 import { requireAuth, requireOperatorAuth } from '../middleware/auth';
 import { authRateLimiter } from '../middleware/rateLimiter';
-const verifyEmailController = require('../controllers/verifyEmailController');
 
 // Auth endpoints
 router.post('/signup', authRateLimiter, authController.signup);
