@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.generateVerificationToken = exports.sendVerificationEmail = void 0;
+exports.generateVerificationToken = exports.sendRecoveryEmail = exports.sendVerificationEmail = void 0;
 exports.sendEmail = sendEmail;
 const bcrypt = require('bcrypt');
 const crypto = require('crypto');
@@ -40,23 +40,28 @@ const sendVerificationEmail = async (to, token, senderName = 'Operator', senderE
     });
 };
 exports.sendVerificationEmail = sendVerificationEmail;
+const sendRecoveryEmail = async (to, token, senderName = 'Operator', senderEmail = 'operator@clockhead.dev') => {
+    const recoveryUrl = `https://clockhead.dev/reset-password?token=${token}`;
+    await sendEmail({
+        to,
+        subject: 'Reset your password',
+        htmlContent: `
+      <p>Hello,</p>
+      <p>Click below to reset your password</p>
+      <a href="${recoveryUrl}"> ${recoveryUrl} </a>
+    `,
+        senderName: senderName,
+        senderEmail: senderEmail,
+    });
+};
+exports.sendRecoveryEmail = sendRecoveryEmail;
 const generateVerificationToken = async (email) => {
-    try {
-        const user = await models_1.User.findOne({
-            where: {
-                email: email,
-            },
-        });
-        if (!user) {
-            throw new Error('user not found.');
-        }
-        const verificationToken = crypto.randomBytes(32).toString('hex');
-        user.emailVerificationToken = verificationToken;
-        await user.save();
-        return verificationToken;
-    }
-    catch (error) {
-        return '';
-    }
+    const user = await models_1.User.findOne({ where: { email } });
+    if (!user)
+        throw new Error('User not found.');
+    const token = crypto.randomBytes(32).toString('hex');
+    user.emailVerificationToken = token;
+    await user.save();
+    return token;
 };
 exports.generateVerificationToken = generateVerificationToken;

@@ -8,12 +8,16 @@ const router = express_1.default.Router();
 const authController = require('../controllers/authController');
 const auth_1 = require("../middleware/auth");
 const rateLimiter_1 = require("../middleware/rateLimiter");
-const verifyEmailController_1 = require("../controllers/verifyEmailController");
 // Auth endpoints
 router.post('/signup', rateLimiter_1.authRateLimiter, authController.signup);
 router.post('/login', rateLimiter_1.authRateLimiter, authController.login);
 router.post('/logout', auth_1.requireAuth, authController.logout);
 router.get('/me', authController.getCurrentUser);
-router.patch('/verify-email', verifyEmailController_1.verifyEmail);
+router.patch('/verify-email', authController.verifyEmail);
 router.post('/send-verification-email', authController.sendVerificationEmail);
+router.options('/send-password-recovery-email', (req, res) => {
+    res.sendStatus(200);
+});
+router.post('/send-password-recovery-email', authController.sendPasswordRecoveryEmail);
+router.patch('/reset-user-password', authController.resetUserPassword);
 module.exports = router;

@@ -60,6 +60,10 @@ const stripeRoutes = require('./routes/stripeRoutes');
             saveUninitialized: false,
             cookie: { secure: false, httpOnly: true, maxAge: 24 * 60 * 60 * 1000 }, // 1 day
         }));
+        exports.app.use((req, res, next) => {
+            console.log(`${req.method} ${req.url}`);
+            next();
+        });
         exports.app.use('/api/auth', authRoutes);
         exports.app.use('/api/consultation', consultationRoutes);
         exports.app.use('/api/worksprint', worksprintRoutes);

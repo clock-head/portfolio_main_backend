@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { zohoCfg } from '../config/zoho';
+import { zohoCfg } from '../../config/zoho';
 import { exchangeCodeForTokens } from '@utils/zohoOAuth';
 // TODO: wire DB helper functions getTokens/setTokens
 

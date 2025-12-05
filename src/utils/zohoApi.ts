@@ -1,4 +1,4 @@
-import { zohoCfg } from '../config/zoho';
+import { zohoCfg } from '../../config/zoho';
 import { refreshTokens } from './zohoOAuth';
 
 export async function zohoFetch(

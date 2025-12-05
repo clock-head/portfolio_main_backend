@@ -6,6 +6,7 @@ const crypto = require('crypto');
 const models_1 = require("../models");
 const zod_1 = require("zod");
 const emailService_1 = require("../services/emailService");
+const VerificationService_1 = require("../services/VerificationService");
 const SESSION_DURATION = 24 * 60 * 60 * 1000; // 1 day in ms
 const MAX_INVALID_ATTEMPTS = 5;
 const LOCK_DURATION_MINUTES = 15;
@@ -133,11 +134,82 @@ module.exports = {
     sendVerificationEmail: async (req, res) => {
         const { email } = req.body;
         console.log(email);
-        const token = await (0, emailService_1.generateVerificationToken)(email); // You define this
-        if (token.length === 0) {
-            res.status(404).json({ message: 'user not found.' });
+        if (!email || typeof email !== 'string' || email.length === 0) {
+            return res.status(400).json({ message: 'no email entered.' });
         }
-        await (0, emailService_1.sendVerificationEmail)(email, token);
-        res.status(200).json({ message: 'Verification email sent.' });
+        try {
+            const token = await (0, emailService_1.generateVerificationToken)(email); // You define this
+            await (0, emailService_1.sendVerificationEmail)(email, token);
+            res.status(200).json({ message: 'Verification email sent.' });
+        }
+        catch (error) {
+            return res
+                .status(500)
+                .json({ message: error?.message || 'internal server error.' });
+        }
+    },
+    sendPasswordRecoveryEmail: async (req, res) => {
+        console.log('sendPasswordRecoveryEmail called');
+        const { email } = req.body;
+        console.log(email);
+        if (!email || typeof email !== 'string' || email.length === 0) {
+            return res.status(400).json({ message: 'no email entered.' });
+        }
+        try {
+            const token = await (0, emailService_1.generateVerificationToken)(email);
+            // if (!token) {
+            //   return res.status(404).json({ message: 'User not found.' });
+            // }
+            await (0, emailService_1.sendRecoveryEmail)(email, token);
+            return res.status(200).json({ message: 'password recovery email sent.' });
+        }
+        catch (error) {
+            return res
+                .status(500)
+                .json({ message: error?.message || 'internal server error.' });
+        }
+    },
+    resetUserPassword: async (req, res) => {
+        const { email, password } = req.body;
+        console.log(email);
+        try {
+            const user = await models_1.User.findOne({ where: { email } });
+            if (!user)
+                return res.status(404).json({ message: 'User not found.' });
+        }
+        catch (error) {
+            return res.status(500).json({ message: 'internal server error.' });
+        }
+    },
+    verifyEmail: async (req, res) => {
+        const { token } = req.query;
+        const ip = req.ip || req.headers['x-forwarded-for']?.toString() || 'unknown';
+        if (!token || typeof token !== 'string' || token.length < 10) {
+            return res.status(400).json({ message: 'Invalid or missing token.' });
+        }
+        const verifier = new VerificationService_1.VerificationService(ip);
+        try {
+            if (await verifier.isIpBlocked()) {
+                return res.status(429).json({
+                    message: 'Too many attempts from your network. Try again later.',
+                });
+            }
+            const user = await verifier.findValidUserByToken(token);
+            if (!user) {
+                await verifier.handleInvalidToken(token);
+                return res.status(404).json({ message: 'Invalid or expired token.' });
+            }
+            if (await verifier.isUserSoftLocked(user)) {
+                return res.status(403).json({
+                    message: 'Your email verification is temporarily disabled due to suspicious activity.',
+                });
+            }
+            await verifier.verifyUser(user);
+            return res.status(200).json({ message: 'Email verified successfully.' });
+        }
+        catch (error) {
+            console.error('[verifyEmail] Error:', error);
+            return res.status(500).json({ error: `Internal server error. ${error}` });
+        }
     },
 };
