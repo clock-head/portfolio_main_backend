@@ -174,18 +174,20 @@ module.exports = {
 
     console.log(email);
 
+    if (!email || typeof email !== 'string' || email.length === 0) {
+      return res.status(400).json({ message: 'no email entered.' });
+    }
+
     try {
       const token = await generateVerificationToken(email); // You define this
-
-      if (token.length === 0) {
-        res.status(404).json({ message: 'user not found.' });
-      }
 
       await sendVerificationEmail(email, token);
 
       res.status(200).json({ message: 'Verification email sent.' });
     } catch (error: any) {
-      return res.status(500).json({ message: 'internal server error.' });
+      return res
+        .status(500)
+        .json({ message: error?.message || 'internal server error.' });
     }
   },
 
@@ -194,16 +196,24 @@ module.exports = {
 
     console.log(email);
 
+    if (!email || typeof email !== 'string' || email.length === 0) {
+      return res.status(400).json({ message: 'no email entered.' });
+    }
+
     try {
       const token = await generateVerificationToken(email);
 
-      if (token.length === 0) {
-        res.status(404).json({ message: 'no email entered.' });
-      }
+      // if (!token) {
+      //   return res.status(404).json({ message: 'User not found.' });
+      // }
 
       await sendRecoveryEmail(email, token);
+
+      return res.status(200).json({ message: 'password recovery email sent.' });
     } catch (error: any) {
-      return res.json({ message: 'internal server error.' });
+      return res
+        .status(500)
+        .json({ message: error?.message || 'internal server error.' });
     }
   },
 

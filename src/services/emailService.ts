@@ -89,24 +89,13 @@ export const sendRecoveryEmail = async (
 };
 
 export const generateVerificationToken = async (email: string) => {
-  try {
-    const user = await User.findOne({
-      where: {
-        email: email,
-      },
-    });
+  const user = await User.findOne({ where: { email } });
+  if (!user) throw new Error('User not found.');
 
-    console.log('running generateVerificationToken');
+  const token = crypto.randomBytes(32).toString('hex');
 
-    if (!user) {
-      throw new Error('user not found.');
-    }
+  user.emailVerificationToken = token;
+  await user.save();
 
-    const verificationToken: string = crypto.randomBytes(32).toString('hex');
-    user.emailVerificationToken = verificationToken;
-    await user.save();
-    return verificationToken;
-  } catch (error) {
-    return '';
-  }
+  return token;
 };
