@@ -9,6 +9,7 @@ import bodyParser from 'body-parser';
 import 'reflect-metadata';
 
 import stripeWebhookRouter from './routes/stripeWebhook.route';
+import { NextFunction } from 'express';
 
 dotenv.config();
 
@@ -79,6 +80,10 @@ const stripeRoutes = require('./routes/stripeRoutes');
       })
     );
 
+    app.use((req: Request, res: Response, next: NextFunction) => {
+      console.log(`${req.method} ${req.url}`);
+      next();
+    });
     app.use('/api/auth', authRoutes);
     app.use('/api/consultation', consultationRoutes);
     app.use('/api/worksprint', worksprintRoutes);

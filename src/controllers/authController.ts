@@ -192,6 +192,7 @@ module.exports = {
   },
 
   sendPasswordRecoveryEmail: async (req: Request, res: Response) => {
+    console.log('sendPasswordRecoveryEmail called');
     const { email } = req.body;
 
     console.log(email);
