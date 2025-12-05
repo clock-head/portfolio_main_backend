@@ -14,10 +14,6 @@ router.patch('/verify-email', authController.verifyEmail);
 router.post('/send-verification-email', authController.sendVerificationEmail);
 router.post(
   '/send-password-recovery-email',
-  (req, res, next) => {
-    console.log('SPECIFIC PASSWORD RECOVERY ROUTE HIT');
-    next();
-  },
   authController.sendPasswordRecoveryEmail
 );
 router.patch('/reset-user-password', authController.resetUserPassword);
