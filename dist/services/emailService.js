@@ -60,7 +60,9 @@ const generateVerificationToken = async (email) => {
     if (!user)
         throw new Error('User not found.');
     const token = crypto.randomBytes(32).toString('hex');
+    const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours
     user.emailVerificationToken = token;
+    user.emailVerificationExpiresAt = expiresAt;
     await user.save();
     return token;
 };

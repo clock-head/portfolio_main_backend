@@ -32,8 +32,8 @@ module.exports = {
   signup: async (req: Request<{}, {}, SignupBody>, res: Response) => {
     const validation = signupSchema.safeParse(req.body);
 
-    const verificationToken = crypto.randomBytes(32).toString('hex');
-    const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours
+    // const verificationToken = crypto.randomBytes(32).toString('hex');
+    // const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours
 
     if (!validation.success) {
       return res.status(400).json({ errors: validation.error.format() });
@@ -55,8 +55,6 @@ module.exports = {
         lastName: lastName,
         isAdmin: false,
         emailVerified: false,
-        emailVerificationToken: verificationToken,
-        emailVerificationExpiresAt: expiresAt,
       };
 
       const newUser = await User.create(payload);
@@ -207,6 +205,7 @@ module.exports = {
       // if (!token) {
       //   return res.status(404).json({ message: 'User not found.' });
       // }
+      console.log('Generated token:', token);
 
       await sendRecoveryEmail(email, token);
 
@@ -234,6 +233,7 @@ module.exports = {
 
   verifyEmail: async (req: Request, res: Response) => {
     const { token } = req.query;
+    console.log('verifyEmail called with token:', token);
     const ip =
       req.ip || req.headers['x-forwarded-for']?.toString() || 'unknown';
 

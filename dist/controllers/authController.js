@@ -19,8 +19,8 @@ const signupSchema = zod_1.z.object({
 module.exports = {
     signup: async (req, res) => {
         const validation = signupSchema.safeParse(req.body);
-        const verificationToken = crypto.randomBytes(32).toString('hex');
-        const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours
+        // const verificationToken = crypto.randomBytes(32).toString('hex');
+        // const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours
         if (!validation.success) {
             return res.status(400).json({ errors: validation.error.format() });
         }
@@ -37,8 +37,6 @@ module.exports = {
                 lastName: lastName,
                 isAdmin: false,
                 emailVerified: false,
-                emailVerificationToken: verificationToken,
-                emailVerificationExpiresAt: expiresAt,
             };
             const newUser = await models_1.User.create(payload);
             const token = crypto.randomBytes(64).toString('hex');
@@ -160,6 +158,7 @@ module.exports = {
             // if (!token) {
             //   return res.status(404).json({ message: 'User not found.' });
             // }
+            console.log('Generated token:', token);
             await (0, emailService_1.sendRecoveryEmail)(email, token);
             return res.status(200).json({ message: 'password recovery email sent.' });
         }
@@ -183,6 +182,7 @@ module.exports = {
     },
     verifyEmail: async (req, res) => {
         const { token } = req.query;
+        console.log('verifyEmail called with token:', token);
         const ip = req.ip || req.headers['x-forwarded-for']?.toString() || 'unknown';
         if (!token || typeof token !== 'string' || token.length < 10) {
             return res.status(400).json({ message: 'Invalid or missing token.' });
