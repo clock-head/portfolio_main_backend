@@ -175,6 +175,10 @@ module.exports = {
             const user = await models_1.User.findOne({ where: { email } });
             if (!user)
                 return res.status(404).json({ message: 'User not found.' });
+            const passwordHash = await bcrypt.hash(password, 12);
+            user.passwordHash = passwordHash;
+            await user.save();
+            return res.status(200).json({ message: 'Password reset successful.' });
         }
         catch (error) {
             return res.status(500).json({ message: 'internal server error.' });
