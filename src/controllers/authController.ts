@@ -230,6 +230,7 @@ module.exports = {
       console.log('Resetting password for user:', user);
 
       const passwordHash = await bcrypt.hash(password, 12);
+      console.log('Generated password hash:', passwordHash);
       user.passwordHash = passwordHash;
 
       await user.save();
