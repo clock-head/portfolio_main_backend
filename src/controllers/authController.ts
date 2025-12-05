@@ -227,6 +227,8 @@ module.exports = {
 
       if (!user) return res.status(404).json({ message: 'User not found.' });
 
+      console.log('Resetting password for user:', user);
+
       const passwordHash = await bcrypt.hash(password, 12);
       user.passwordHash = passwordHash;
 
