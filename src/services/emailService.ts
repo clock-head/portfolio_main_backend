@@ -96,6 +96,8 @@ export const generateVerificationToken = async (email: string) => {
       },
     });
 
+    console.log('running generateVerificationToken');
+
     if (!user) {
       throw new Error('user not found.');
     }
