@@ -1,7 +1,11 @@
 import { Model, Column, Table, DataType } from 'sequelize-typescript';
 import { VerificationAttemptCreationAttributes } from '../types/VerificationAttempt';
 
-@Table({ tableName: 'verification_attempts, underscored: true' })
+@Table({
+  tableName: 'verification_attempts',
+  underscored: true,
+  timestamps: true,
+})
 export class VerificationAttempt extends Model<
   VerificationAttempt,
   VerificationAttemptCreationAttributes

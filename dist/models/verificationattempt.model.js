@@ -31,5 +31,9 @@ __decorate([
     __metadata("design:type", Object)
 ], VerificationAttempt.prototype, "lockedUntil", void 0);
 exports.VerificationAttempt = VerificationAttempt = __decorate([
-    (0, sequelize_typescript_1.Table)({ tableName: 'verification_attempts, underscored: true' })
+    (0, sequelize_typescript_1.Table)({
+        tableName: 'verification_attempts',
+        underscored: true,
+        timestamps: true,
+    })
 ], VerificationAttempt);

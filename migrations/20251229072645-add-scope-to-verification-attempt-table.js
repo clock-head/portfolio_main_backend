@@ -6,7 +6,6 @@ module.exports = {
     await queryInterface.addColumn('verification_attempts', 'scope', {
       type: Sequelize.STRING,
       allowNull: false,
-      defaultValue: 'default_scope',
     });
 
     await queryInterface.addIndex('verification_attempts', ['ip', 'scope'], {
