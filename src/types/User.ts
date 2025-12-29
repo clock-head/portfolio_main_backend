@@ -26,6 +26,8 @@ export interface UserCreationAttributes {
   emailVerified?: boolean;
   emailVerificationToken?: string | null;
   emailVerificationExpiresAt?: Date | null;
+  verificationAttempts?: number;
+  compromised?: boolean;
 }
 
 export interface IUser {

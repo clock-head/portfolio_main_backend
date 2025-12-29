@@ -2,6 +2,7 @@ import { Op } from 'sequelize';
 import { addMinutes, isAfter } from 'date-fns';
 import { User } from '../models/user.model';
 import { VerificationAttempt } from '../models/verificationattempt.model';
+import { VerificationScope } from '../constants/verificationScopes';
 
 const MAX_INVALID_ATTEMPTS = 5;
 const MAX_IP_ATTEMPTS = 10;
@@ -9,14 +10,16 @@ const LOCK_DURATION_MINUTES = 15;
 
 export class VerificationService {
   private ip: string;
+  private scope: VerificationScope;
 
-  constructor(ip: string) {
+  constructor(ip: string, scope: VerificationScope) {
     this.ip = ip;
+    this.scope = scope;
   }
 
   async isIpBlocked(): Promise<boolean> {
     const attempt = await VerificationAttempt.findOne({
-      where: { ip: this.ip },
+      where: { ip: this.ip, scope: this.scope },
     });
 
     return !!(
@@ -26,12 +29,13 @@ export class VerificationService {
 
   async IncrementAttempts(): Promise<void> {
     const attempt = await VerificationAttempt.findOne({
-      where: { ip: this.ip },
+      where: { ip: this.ip, scope: this.scope },
     });
 
     if (!attempt) {
       await VerificationAttempt.create({
         ip: this.ip,
+        scope: this.scope,
         attempts: 1,
       });
     } else {
@@ -45,7 +49,7 @@ export class VerificationService {
 
   async resetIpAttempts(): Promise<void> {
     const attempt = await VerificationAttempt.findOne({
-      where: { ip: this.ip },
+      where: { ip: this.ip, scope: this.scope },
     });
     if (attempt) {
       attempt.attempts = 0;

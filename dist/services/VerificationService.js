@@ -9,22 +9,24 @@ const MAX_INVALID_ATTEMPTS = 5;
 const MAX_IP_ATTEMPTS = 10;
 const LOCK_DURATION_MINUTES = 15;
 class VerificationService {
-    constructor(ip) {
+    constructor(ip, scope) {
         this.ip = ip;
+        this.scope = scope;
     }
     async isIpBlocked() {
         const attempt = await verificationattempt_model_1.VerificationAttempt.findOne({
-            where: { ip: this.ip },
+            where: { ip: this.ip, scope: this.scope },
         });
         return !!(attempt?.lockedUntil && (0, date_fns_1.isAfter)(new Date(attempt.lockedUntil), new Date()));
     }
     async IncrementAttempts() {
         const attempt = await verificationattempt_model_1.VerificationAttempt.findOne({
-            where: { ip: this.ip },
+            where: { ip: this.ip, scope: this.scope },
         });
         if (!attempt) {
             await verificationattempt_model_1.VerificationAttempt.create({
                 ip: this.ip,
+                scope: this.scope,
                 attempts: 1,
             });
         }
@@ -38,7 +40,7 @@ class VerificationService {
     }
     async resetIpAttempts() {
         const attempt = await verificationattempt_model_1.VerificationAttempt.findOne({
-            where: { ip: this.ip },
+            where: { ip: this.ip, scope: this.scope },
         });
         if (attempt) {
             attempt.attempts = 0;

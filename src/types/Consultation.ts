@@ -1,5 +1,6 @@
 export interface ConsultationPayload {
   userId: number;
+  consultantId: number;
   selectedDate: string;
   startTime: string;
   endTime: string;
@@ -13,11 +14,11 @@ export interface ConsultationPayload {
 
 export interface ConsultationCreationAttributes {
   userId: number;
+  consultantId: number;
   selectedDate: string;
   startTime: string;
   endTime: string;
-  status: 'pending' | 'confirmed' | 'attended' | 'cancelled';
-  resolutionStatus: string;
+  resolutionStatus: 'pending' | 'confirmed' | 'cancelled' | 'resolved' | 'open';
   hasRescheduled: boolean;
   chargeAmount: number;
   isPaid: boolean;

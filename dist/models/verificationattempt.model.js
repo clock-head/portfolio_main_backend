@@ -19,6 +19,10 @@ __decorate([
     __metadata("design:type", String)
 ], VerificationAttempt.prototype, "ip", void 0);
 __decorate([
+    (0, sequelize_typescript_1.Column)({ type: sequelize_typescript_1.DataType.STRING, allowNull: false }),
+    __metadata("design:type", String)
+], VerificationAttempt.prototype, "scope", void 0);
+__decorate([
     (0, sequelize_typescript_1.Column)({ type: sequelize_typescript_1.DataType.INTEGER, defaultValue: 0 }),
     __metadata("design:type", Number)
 ], VerificationAttempt.prototype, "attempts", void 0);

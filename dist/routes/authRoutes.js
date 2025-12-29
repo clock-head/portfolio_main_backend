@@ -13,7 +13,8 @@ router.post('/signup', rateLimiter_1.authRateLimiter, authController.signup);
 router.post('/login', rateLimiter_1.authRateLimiter, authController.login);
 router.post('/logout', auth_1.requireAuth, authController.logout);
 router.get('/me', authController.getCurrentUser);
-router.patch('/verify-email', authController.verifyEmail);
+router.patch('/verify-signup-email', authController.verifySignupEmail);
+router.patch('/verify-reset-email', authController.verifyResetEmail);
 router.post('/send-verification-email', authController.sendVerificationEmail);
 router.options('/send-password-recovery-email', (req, res) => {
     res.sendStatus(200);

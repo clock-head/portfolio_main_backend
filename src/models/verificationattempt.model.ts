@@ -9,6 +9,9 @@ export class VerificationAttempt extends Model<
   @Column({ type: DataType.STRING, allowNull: false })
   ip!: string;
 
+  @Column({ type: DataType.STRING, allowNull: false })
+  scope!: string;
+
   @Column({ type: DataType.INTEGER, defaultValue: 0 })
   attempts!: number;
 
