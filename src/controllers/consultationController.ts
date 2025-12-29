@@ -17,6 +17,7 @@ const {
   getUserConsultations,
   rescheduleConsultation,
   createNewConsultation,
+  getAllConsultationsByAdmin,
 } = require('../repositories/consultation.repositories');
 
 const {
@@ -47,6 +48,7 @@ import { User, Session } from '../models';
 
 import { Request, Response } from 'express';
 import { CustomRequest, CustomResponse } from '../types/User';
+import { get } from 'http';
 
 module.exports = {
   createConsultation: async (req: Request, res: Response) => {
@@ -574,6 +576,32 @@ module.exports = {
       console.error('[getAvailableDates Error]', err);
       return res.status(500).json({ message: `Internal server error ${err}.` });
     }
+  },
+
+  getAllConsultationsByConsultant: async (
+    req: CustomRequest,
+    res: CustomResponse
+  ) => {
+    try {
+      const adminUser = req.adminUser;
+      // Require Operator privileges middleware before accessing this route
+      if (!adminUser) {
+        return res.status(404).json({
+          message:
+            'User not found. [leak-detected]: User should be retrieved and stored in the request object in the middleware level of the system.',
+        });
+      }
+
+      const consultations = await getAllConsultationsByAdmin(adminUser.user_id);
+
+      if (!consultations) {
+        return res
+          .status(404)
+          .json({ message: 'No consultations found for this consultant.' });
+      }
+
+      return res.status(200).json({ consultations });
+    } catch (error) {}
   },
 
   getAvailableTimeSlots: async (req: CustomRequest, res: CustomResponse) => {

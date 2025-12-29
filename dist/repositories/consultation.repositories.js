@@ -70,6 +70,11 @@ async function getUserConsultations(userId) {
 async function createNewConsultation(consultationData) {
     return require('../models/consultation.model').Consultation.create(consultationData);
 }
+async function getAllConsultationsByAdmin(consultantId) {
+    return require('../models/consultation.model').Consultation.findAll({
+        where: { consultant_id: consultantId },
+    });
+}
 async function rescheduleConsultation(consultation, newDate, newStartTime, newEndTime) {
     consultation.selectedDate = newDate;
     consultation.startTime = newStartTime;

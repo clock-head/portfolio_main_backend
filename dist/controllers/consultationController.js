@@ -3,7 +3,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 const consultation_utils_1 = require("../utils/consultation.utils");
 const emailService_1 = require("../services/emailService");
 const { getUserSession, getUser } = require('../services/authService');
-const { getConsultationByPk, getConfirmedConsultationsForDate, getRecentConsultations, getActiveConsultation, getAttendedConsultations, getUserConsultations, rescheduleConsultation, createNewConsultation, } = require('../repositories/consultation.repositories');
+const { getConsultationByPk, getConfirmedConsultationsForDate, getRecentConsultations, getActiveConsultation, getAttendedConsultations, getUserConsultations, rescheduleConsultation, createNewConsultation, getAllConsultationsByAdmin, } = require('../repositories/consultation.repositories');
 const { getWorksprintsForDate, createNewWorksprint, } = require('../repositories/worksprints.repositories');
 const { verifyTwoCancelled, verifyTwoUnresolved, verifyThreeUnresolved, verifyFourUnresolved, verifyFourCancelled, cancelActiveConsultation, lockUserOut, } = require('../services/consultationService');
 const { toZonedTime, format } = require('date-fns-tz');
@@ -426,6 +426,25 @@ module.exports = {
             console.error('[getAvailableDates Error]', err);
             return res.status(500).json({ message: `Internal server error ${err}.` });
         }
+    },
+    getAllConsultationsByConsultant: async (req, res) => {
+        try {
+            const adminUser = req.adminUser;
+            // Require Operator privileges middleware before accessing this route
+            if (!adminUser) {
+                return res.status(404).json({
+                    message: 'User not found. [leak-detected]: User should be retrieved and stored in the request object in the middleware level of the system.',
+                });
+            }
+            const consultations = await getAllConsultationsByAdmin(adminUser.user_id);
+            if (!consultations) {
+                return res
+                    .status(404)
+                    .json({ message: 'No consultations found for this consultant.' });
+            }
+            return res.status(200).json({ consultations });
+        }
+        catch (error) { }
     },
     getAvailableTimeSlots: async (req, res) => {
         try {

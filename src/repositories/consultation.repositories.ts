@@ -92,6 +92,12 @@ async function createNewConsultation(
   );
 }
 
+async function getAllConsultationsByAdmin(consultantId: number) {
+  return require('../models/consultation.model').Consultation.findAll({
+    where: { consultant_id: consultantId },
+  });
+}
+
 async function rescheduleConsultation(
   consultation: import('../models/consultation.model').Consultation,
   newDate: string,

@@ -46,6 +46,7 @@ export interface IUser {
 
 export interface CustomRequest extends Request {
   user?: User;
+  adminUser?: User;
   dbSession?: Session;
 }
 
