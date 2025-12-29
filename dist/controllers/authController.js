@@ -119,7 +119,14 @@ module.exports = {
                 return res.status(401).json({ message: 'Session expired or invalid.' });
             }
             const user = await models_1.User.findByPk(session.user_id, {
-                attributes: ['user_id', 'email', 'createdAt', 'firstName', 'lastName'],
+                attributes: [
+                    'user_id',
+                    'email',
+                    'createdAt',
+                    'firstName',
+                    'lastName',
+                    'is_admin',
+                ],
             });
             if (!user) {
                 return res.status(404).json({ message: 'User not found.' });

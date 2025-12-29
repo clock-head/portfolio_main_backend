@@ -155,7 +155,14 @@ module.exports = {
       }
 
       const user = await User.findByPk(session.user_id, {
-        attributes: ['user_id', 'email', 'createdAt', 'firstName', 'lastName'],
+        attributes: [
+          'user_id',
+          'email',
+          'createdAt',
+          'firstName',
+          'lastName',
+          'is_admin',
+        ],
       });
 
       if (!user) {

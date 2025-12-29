@@ -30,6 +30,10 @@ __decorate([
     (0, sequelize_typescript_1.Column)({ type: sequelize_typescript_1.DataType.DATE, defaultValue: null, allowNull: true }),
     __metadata("design:type", Object)
 ], VerificationAttempt.prototype, "lockedUntil", void 0);
+__decorate([
+    (0, sequelize_typescript_1.Column)({ type: sequelize_typescript_1.DataType.STRING, allowNull: true }),
+    __metadata("design:type", Object)
+], VerificationAttempt.prototype, "userId", void 0);
 exports.VerificationAttempt = VerificationAttempt = __decorate([
     (0, sequelize_typescript_1.Table)({
         tableName: 'verification_attempts',

@@ -21,4 +21,7 @@ export class VerificationAttempt extends Model<
 
   @Column({ type: DataType.DATE, defaultValue: null, allowNull: true })
   lockedUntil!: Date | null;
+
+  @Column({ type: DataType.STRING, allowNull: true })
+  userId!: string | null;
 }
