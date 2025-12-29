@@ -14,12 +14,14 @@ class VerificationService {
         this.scope = scope;
     }
     async isIpBlocked() {
+        console.log(`Checking if IP ${this.ip} is blocked for scope ${this.scope}`);
         const attempt = await verificationattempt_model_1.VerificationAttempt.findOne({
             where: { ip: this.ip, scope: this.scope },
         });
         return !!(attempt?.lockedUntil && (0, date_fns_1.isAfter)(new Date(attempt.lockedUntil), new Date()));
     }
     async IncrementAttempts() {
+        console.log(`Incrementing attempts for IP ${this.ip} and scope ${this.scope}`);
         const attempt = await verificationattempt_model_1.VerificationAttempt.findOne({
             where: { ip: this.ip, scope: this.scope },
         });
@@ -39,6 +41,7 @@ class VerificationService {
         }
     }
     async resetIpAttempts() {
+        console.log(`Resetting attempts for IP ${this.ip} and scope ${this.scope}`);
         const attempt = await verificationattempt_model_1.VerificationAttempt.findOne({
             where: { ip: this.ip, scope: this.scope },
         });
@@ -49,6 +52,7 @@ class VerificationService {
         }
     }
     async findValidUserByToken(token) {
+        console.log(`Finding user by token ${token} for scope ${this.scope}`);
         return user_model_1.User.findOne({
             where: {
                 emailVerificationToken: token,
@@ -57,6 +61,7 @@ class VerificationService {
         });
     }
     async handleInvalidToken(token) {
+        console.log(`Handling invalid token ${token} for scope ${this.scope}`);
         const user = await user_model_1.User.findOne({
             where: { emailVerificationToken: token },
         });

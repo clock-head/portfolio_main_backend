@@ -18,6 +18,7 @@ export class VerificationService {
   }
 
   async isIpBlocked(): Promise<boolean> {
+    console.log(`Checking if IP ${this.ip} is blocked for scope ${this.scope}`);
     const attempt = await VerificationAttempt.findOne({
       where: { ip: this.ip, scope: this.scope },
     });
@@ -28,6 +29,9 @@ export class VerificationService {
   }
 
   async IncrementAttempts(): Promise<void> {
+    console.log(
+      `Incrementing attempts for IP ${this.ip} and scope ${this.scope}`
+    );
     const attempt = await VerificationAttempt.findOne({
       where: { ip: this.ip, scope: this.scope },
     });
@@ -48,6 +52,7 @@ export class VerificationService {
   }
 
   async resetIpAttempts(): Promise<void> {
+    console.log(`Resetting attempts for IP ${this.ip} and scope ${this.scope}`);
     const attempt = await VerificationAttempt.findOne({
       where: { ip: this.ip, scope: this.scope },
     });
@@ -59,6 +64,7 @@ export class VerificationService {
   }
 
   async findValidUserByToken(token: string): Promise<User | null> {
+    console.log(`Finding user by token ${token} for scope ${this.scope}`);
     return User.findOne({
       where: {
         emailVerificationToken: token,
@@ -68,6 +74,7 @@ export class VerificationService {
   }
 
   async handleInvalidToken(token: string): Promise<void> {
+    console.log(`Handling invalid token ${token} for scope ${this.scope}`);
     const user = await User.findOne({
       where: { emailVerificationToken: token },
     });
