@@ -15,7 +15,7 @@ import {
 import { VerificationAttempt } from '../models/verificationattempt.model';
 import { VerificationService } from '../services/VerificationService';
 import { Op } from 'sequelize';
-import { VERIFICATION_SCOPES } from 'src/constants/verificationScopes';
+import { VERIFICATION_SCOPES } from '../types/verificationScopes';
 
 const SESSION_DURATION = 24 * 60 * 60 * 1000; // 1 day in ms
 

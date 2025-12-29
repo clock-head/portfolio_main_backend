@@ -2,7 +2,7 @@ import { Op } from 'sequelize';
 import { addMinutes, isAfter } from 'date-fns';
 import { User } from '../models/user.model';
 import { VerificationAttempt } from '../models/verificationattempt.model';
-import { VerificationScope } from '../constants/verificationScopes';
+import { VerificationScope } from '../types/verificationScopes';
 
 const MAX_INVALID_ATTEMPTS = 5;
 const MAX_IP_ATTEMPTS = 10;

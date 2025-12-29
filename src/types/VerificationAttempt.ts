@@ -1,4 +1,4 @@
-import { VerificationScope } from '../constants/verificationScopes';
+import { VerificationScope } from './verificationScopes';
 
 export interface VerificationAttemptCreationAttributes {
   ip: string;
