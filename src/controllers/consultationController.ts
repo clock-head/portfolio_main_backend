@@ -595,14 +595,13 @@ module.exports = {
       const consultations = await getAllConsultationsByConsultant(
         adminUser.user_id
       );
+      console.log(consultations);
 
       if (!consultations) {
         return res
           .status(404)
           .json({ message: 'No consultations found for this consultant.' });
       }
-
-      console.log(consultations);
 
       return res.status(200).json({ consultations });
     } catch (error) {}

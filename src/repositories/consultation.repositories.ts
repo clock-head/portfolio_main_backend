@@ -93,6 +93,8 @@ async function createNewConsultation(
 }
 
 async function getAllConsultationsByConsultant(consultantId: number) {
+  console.log('Fetching consultations for consultant ID:', consultantId);
+
   return require('../models/consultation.model').Consultation.findAll({
     where: { consultant_id: consultantId },
   });
