@@ -3,7 +3,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 const consultation_utils_1 = require("../utils/consultation.utils");
 const emailService_1 = require("../services/emailService");
 const { getUserSession, getUser } = require('../services/authService');
-const { getConsultationByPk, getConfirmedConsultationsForDate, getRecentConsultations, getActiveConsultation, getAttendedConsultations, getUserConsultations, rescheduleConsultation, createNewConsultation, getAllConsultationsByAdmin, } = require('../repositories/consultation.repositories');
+const { getConsultationByPk, getConfirmedConsultationsForDate, getRecentConsultations, getActiveConsultation, getAttendedConsultations, getUserConsultations, rescheduleConsultation, createNewConsultation, getAllConsultationsByConsultant, } = require('../repositories/consultation.repositories');
 const { getWorksprintsForDate, createNewWorksprint, } = require('../repositories/worksprints.repositories');
 const { verifyTwoCancelled, verifyTwoUnresolved, verifyThreeUnresolved, verifyFourUnresolved, verifyFourCancelled, cancelActiveConsultation, lockUserOut, } = require('../services/consultationService');
 const { toZonedTime, format } = require('date-fns-tz');
@@ -436,7 +436,7 @@ module.exports = {
                     message: 'User not found. [leak-detected]: User should be retrieved and stored in the request object in the middleware level of the system.',
                 });
             }
-            const consultations = await getAllConsultationsByAdmin(adminUser.user_id);
+            const consultations = await getAllConsultationsByConsultant(adminUser.user_id);
             if (!consultations) {
                 return res
                     .status(404)

@@ -17,7 +17,7 @@ const {
   getUserConsultations,
   rescheduleConsultation,
   createNewConsultation,
-  getAllConsultationsByAdmin,
+  getAllConsultationsByConsultant,
 } = require('../repositories/consultation.repositories');
 
 const {
@@ -592,7 +592,9 @@ module.exports = {
         });
       }
 
-      const consultations = await getAllConsultationsByAdmin(adminUser.user_id);
+      const consultations = await getAllConsultationsByConsultant(
+        adminUser.user_id
+      );
 
       if (!consultations) {
         return res

@@ -92,7 +92,7 @@ async function createNewConsultation(
   );
 }
 
-async function getAllConsultationsByAdmin(consultantId: number) {
+async function getAllConsultationsByConsultant(consultantId: number) {
   return require('../models/consultation.model').Consultation.findAll({
     where: { consultant_id: consultantId },
   });
@@ -116,6 +116,7 @@ module.exports = {
   getRecentConsultations,
   getConfirmedConsultationsForDate,
   getActiveConsultation,
+  getAllConsultationsByConsultant,
   getAttendedConsultations,
   getUserConsultations,
   rescheduleConsultation,
