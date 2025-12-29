@@ -14,6 +14,12 @@ router.get(
   consultationController.getAvailableTimeSlots
 );
 
+router.get(
+  '/all-consultations-by-consultant',
+  requireOperatorAuth,
+  consultationController.getAllConsultationsByConsultant
+);
+
 // Submit a new booking (guarded by auth middleware)
 router.post('/create', requireAuth, consultationController.createConsultation);
 

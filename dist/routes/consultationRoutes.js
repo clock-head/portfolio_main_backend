@@ -12,6 +12,7 @@ const auth_1 = require("../middleware/auth");
 router.get('/available-dates', consultationController.getAvailableDates);
 // Get available time slots for a specific date (public)
 router.get('/available-timeslots', consultationController.getAvailableTimeSlots);
+router.get('/all-consultations-by-consultant', auth_1.requireOperatorAuth, consultationController.getAllConsultationsByConsultant);
 // Submit a new booking (guarded by auth middleware)
 router.post('/create', auth_1.requireAuth, consultationController.createConsultation);
 router.post('/contact', consultationController.contact);

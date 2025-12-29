@@ -602,6 +602,8 @@ module.exports = {
           .json({ message: 'No consultations found for this consultant.' });
       }
 
+      console.log(consultations);
+
       return res.status(200).json({ consultations });
     } catch (error) {}
   },
