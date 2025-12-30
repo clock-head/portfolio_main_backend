@@ -42,6 +42,9 @@ export class User extends Model<User, UserCreationAttributes> {
   @Column({ type: DataType.BOOLEAN, field: 'email_verified' })
   emailVerified!: boolean;
 
+  @Column({ type: DataType.STRING, field: 'consultant_id' })
+  consultantId!: string | null;
+
   @Column({
     type: DataType.STRING,
     field: 'email_verification_token',

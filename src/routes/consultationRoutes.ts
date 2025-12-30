@@ -15,9 +15,9 @@ router.get(
 );
 
 router.get(
-  '/all-consultations-by-consultant',
-  requireOperatorAuth,
-  consultationController.getAllConsultationsByConsultant
+  '/user-consultations',
+  requireAuth,
+  consultationController.getUserConsultations
 );
 
 // Submit a new booking (guarded by auth middleware)

@@ -28,6 +28,8 @@ export interface UserCreationAttributes {
   emailVerificationExpiresAt?: Date | null;
   verificationAttempts?: number;
   compromised?: boolean;
+  lockedUntil?: Date | null;
+  consultantId?: string | null;
 }
 
 export interface IUser {

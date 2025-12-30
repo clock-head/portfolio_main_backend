@@ -385,18 +385,15 @@ module.exports = {
 
   getUserConsultations: async (req: Request, res: Response) => {
     try {
-      const rawToken = req.cookies?.session_token;
-      if (!rawToken)
-        res.status(401).json({ message: 'No session token found.' });
+      const userId = req.query.userId as string;
 
-      const session = getUserSession(rawToken);
-      if (!session)
-        res.status(401).json({ message: 'Session expired or invalid.' });
+      const consultations = getUserConsultations(userId);
 
-      const user = getUser(session.user_id);
-      if (!user) res.status(404).json({ message: 'User not found.' });
-
-      const consultations = getUserConsultations(user);
+      if (!consultations) {
+        return res
+          .status(404)
+          .json({ message: 'No consultations found for this user.' });
+      }
 
       return res
         .status(201)
