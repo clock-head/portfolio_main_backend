@@ -4,14 +4,6 @@ const bcrypt = require('bcrypt');
 const crypto = require('crypto');
 const client_repositories_1 = require("../repositories/client.repositories");
 module.exports = {
-    getConsultationsByClientId: async (req, res) => {
-        try {
-        }
-        catch (error) {
-            console.error('[Get Consultations By Client Error]', error);
-            return res.status(500).json({ message: 'Internal server error.' });
-        }
-    },
     getClientsByConsultantId: async (req, res) => {
         try {
             const { consultantId } = req.query;

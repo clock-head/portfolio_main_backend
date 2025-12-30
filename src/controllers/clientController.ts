@@ -4,17 +4,6 @@ import { CustomRequest, CustomResponse } from '../types/User';
 import { getClientsByConsultantId } from '../repositories/client.repositories';
 
 module.exports = {
-  getConsultationsByClientId: async (
-    req: CustomRequest,
-    res: CustomResponse
-  ) => {
-    try {
-    } catch (error) {
-      console.error('[Get Consultations By Client Error]', error);
-      return res.status(500).json({ message: 'Internal server error.' });
-    }
-  },
-
   getClientsByConsultantId: async (req: CustomRequest, res: CustomResponse) => {
     try {
       const { consultantId } = req.query;

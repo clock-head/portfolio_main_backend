@@ -10,8 +10,4 @@ router.get(
   clientController.getClientsByConsultantId
 );
 
-router.get(
-  '/consultations-by-client',
-  requireAuth,
-  clientController.getConsultationsByClientId
-);
+module.exports = router;

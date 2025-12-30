@@ -9,4 +9,4 @@ const clientController = require('../controllers/clientController');
 const auth_1 = require("../middleware/auth");
 // Get Consultation by Client ID (guarded by auth middleware)
 router.get('/clients-by-consultant', auth_1.requireOperatorAuth, clientController.getClientsByConsultantId);
-router.get('/consultations-by-client', auth_1.requireAuth, clientController.getConsultationsByClientId);
+module.exports = router;

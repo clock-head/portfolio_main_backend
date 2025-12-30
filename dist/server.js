@@ -26,6 +26,7 @@ const authRoutes = require('./routes/authRoutes');
 const consultationRoutes = require('./routes/consultationRoutes');
 const worksprintRoutes = require('./routes/worksprintRoutes');
 const stripeRoutes = require('./routes/stripeRoutes');
+const clientRoutes = require('./routes/clientRoutes');
 (async () => {
     try {
         await models_1.sequelize.authenticate();
@@ -66,6 +67,7 @@ const stripeRoutes = require('./routes/stripeRoutes');
         });
         exports.app.use('/api/auth', authRoutes);
         exports.app.use('/api/consultation', consultationRoutes);
+        exports.app.use('/api/client', clientRoutes);
         exports.app.use('/api/worksprint', worksprintRoutes);
         exports.app.use('/api/stripe', stripeRoutes);
         const PORT = process.env.PORT || 4000;

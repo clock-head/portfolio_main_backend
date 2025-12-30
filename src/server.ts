@@ -26,6 +26,7 @@ const authRoutes = require('./routes/authRoutes');
 const consultationRoutes = require('./routes/consultationRoutes');
 const worksprintRoutes = require('./routes/worksprintRoutes');
 const stripeRoutes = require('./routes/stripeRoutes');
+const clientRoutes = require('./routes/clientRoutes');
 
 (async () => {
   try {
@@ -86,6 +87,7 @@ const stripeRoutes = require('./routes/stripeRoutes');
     });
     app.use('/api/auth', authRoutes);
     app.use('/api/consultation', consultationRoutes);
+    app.use('/api/client', clientRoutes);
     app.use('/api/worksprint', worksprintRoutes);
     app.use('/api/stripe', stripeRoutes);
 
