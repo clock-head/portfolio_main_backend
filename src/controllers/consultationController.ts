@@ -583,9 +583,9 @@ module.exports = {
     res: CustomResponse
   ) => {
     try {
-      const adminUser = req.adminUser;
+      const { consultantId } = req.query;
       // Require Operator privileges middleware before accessing this route
-      if (!adminUser) {
+      if (!consultantId) {
         return res.status(404).json({
           message:
             'User not found. [leak-detected]: User should be retrieved and stored in the request object in the middleware level of the system.',
@@ -593,7 +593,7 @@ module.exports = {
       }
 
       const consultations = await getAllConsultationsByConsultant(
-        adminUser.user_id
+        consultantId as string
       );
       console.log(consultations);
 
