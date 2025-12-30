@@ -430,6 +430,7 @@ module.exports = {
     getAllConsultationsByConsultant: async (req, res) => {
         try {
             const { consultantId } = req.query;
+            console.log('Consultant ID from query:', consultantId);
             // Require Operator privileges middleware before accessing this route
             if (!consultantId) {
                 return res.status(404).json({
@@ -445,7 +446,10 @@ module.exports = {
             }
             return res.status(200).json({ consultations });
         }
-        catch (error) { }
+        catch (error) {
+            console.error('[Get Consultations By Consultant Error]', error);
+            return res.status(500).json({ message: 'Internal server error.' });
+        }
     },
     getAvailableTimeSlots: async (req, res) => {
         try {
