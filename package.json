@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "cross-env NODE_ENV=development nodemon --watch src --ext ts,json --exec \"ts-node src/server.ts\"",
     "build": "tsc",
-    "start": "cross-env NODE_ENV=production node dist/server.js",
+    "start": "node dist/server.js",
     "test": "cross-env NODE_ENV=test jest --runInBand",
     "test:db:check": "cross-env NODE_ENV=test ts-node src/scripts/checkTestDatabase.ts",
     "dev:db:check": "cross-env NODE_ENV=development ts-node src/scripts/checkDevelopmentDatabase.ts",
