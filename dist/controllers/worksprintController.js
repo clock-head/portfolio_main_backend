@@ -1,7 +1,8 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-const { getWorksprintsForDate, createNewWorksprint, } = require('../repositories/worksprints.repositories');
+const { getWorksprintsForDate, getActiveWorksprintForDateTime, createNewWorksprint, } = require('../repositories/worksprints.repositories');
 const date_fns_1 = require("date-fns");
+const luxon_1 = require("luxon");
 module.exports = {
     getWorksprintsByDate: async (req, res) => {
         try {
@@ -19,6 +20,24 @@ module.exports = {
             return res
                 .status(500)
                 .json({ message: 'Internal server error.', error: error });
+        }
+    },
+    getActiveWorkSprint: async (_req, res) => {
+        try {
+            const timeZone = process.env.WORK_SPRINT_TIME_ZONE || 'Australia/Brisbane';
+            const now = luxon_1.DateTime.now().setZone(timeZone);
+            if (!now.isValid) {
+                throw new Error(`Invalid work sprint time zone: ${timeZone}`);
+            }
+            const workSprint = await getActiveWorksprintForDateTime(now.toFormat('yyyy-MM-dd'), now.toFormat('HH:mm:ss'));
+            if (!workSprint) {
+                return res.status(404).json({ message: 'No active work sprint.' });
+            }
+            return res.status(200).json({ workSprint });
+        }
+        catch (error) {
+            console.error('[Get Active Work Sprint Error]', error);
+            return res.status(500).json({ message: 'Internal server error.' });
         }
     },
     createNewWorksprint: async (req, res) => {

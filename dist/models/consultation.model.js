@@ -27,38 +27,19 @@ __decorate([
     __metadata("design:type", Number)
 ], Consultation.prototype, "userId", void 0);
 __decorate([
+    (0, sequelize_typescript_1.ForeignKey)(() => require('./timeslot.model').Timeslot),
     (0, sequelize_typescript_1.AllowNull)(false),
-    (0, sequelize_typescript_1.Column)({ type: sequelize_typescript_1.DataType.DATEONLY, field: 'selected_date' }),
-    __metadata("design:type", String)
-], Consultation.prototype, "selectedDate", void 0);
-__decorate([
-    (0, sequelize_typescript_1.AllowNull)(false),
-    (0, sequelize_typescript_1.Column)({ type: sequelize_typescript_1.DataType.TIME, field: 'start_time' }),
-    __metadata("design:type", String)
-], Consultation.prototype, "startTime", void 0);
-__decorate([
-    (0, sequelize_typescript_1.AllowNull)(false),
-    (0, sequelize_typescript_1.Column)({ type: sequelize_typescript_1.DataType.TIME, field: 'end_time' }),
-    __metadata("design:type", String)
-], Consultation.prototype, "endTime", void 0);
+    (0, sequelize_typescript_1.Column)({ type: sequelize_typescript_1.DataType.INTEGER, field: 'timeslot_id' }),
+    __metadata("design:type", Number)
+], Consultation.prototype, "timeslotId", void 0);
 __decorate([
     (0, sequelize_typescript_1.AllowNull)(false),
     (0, sequelize_typescript_1.Column)({
-        type: sequelize_typescript_1.DataType.ENUM('pending', 'confirmed', 'cancelled', 'resolved', 'open'),
+        type: sequelize_typescript_1.DataType.ENUM('pending', 'confirmed', 'superseded', 'cancelled', 'expired', 'resolved', 'open'),
         field: 'resolution_status',
     }),
     __metadata("design:type", String)
 ], Consultation.prototype, "resolutionStatus", void 0);
-__decorate([
-    (0, sequelize_typescript_1.AllowNull)(false),
-    (0, sequelize_typescript_1.Column)({ type: sequelize_typescript_1.DataType.BOOLEAN, field: 'has_rescheduled' }),
-    __metadata("design:type", Boolean)
-], Consultation.prototype, "hasRescheduled", void 0);
-__decorate([
-    (0, sequelize_typescript_1.AllowNull)(false),
-    (0, sequelize_typescript_1.Column)({ type: sequelize_typescript_1.DataType.BOOLEAN, field: 'is_paid' }),
-    __metadata("design:type", Boolean)
-], Consultation.prototype, "isPaid", void 0);
 __decorate([
     (0, sequelize_typescript_1.AllowNull)(false),
     (0, sequelize_typescript_1.Column)({ type: sequelize_typescript_1.DataType.INTEGER, field: 'charge_amount' }),
@@ -83,6 +64,14 @@ __decorate([
     (0, sequelize_typescript_1.BelongsTo)(() => require('./user.model').User),
     __metadata("design:type", Object)
 ], Consultation.prototype, "user", void 0);
+__decorate([
+    (0, sequelize_typescript_1.BelongsTo)(() => require('./timeslot.model').Timeslot, {
+        foreignKey: 'timeslotId',
+        onUpdate: 'CASCADE',
+        onDelete: 'RESTRICT',
+    }),
+    __metadata("design:type", Object)
+], Consultation.prototype, "timeslot", void 0);
 exports.Consultation = Consultation = __decorate([
     (0, sequelize_typescript_1.Table)({
         tableName: 'consultations',

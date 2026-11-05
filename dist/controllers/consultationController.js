@@ -3,7 +3,8 @@ Object.defineProperty(exports, "__esModule", { value: true });
 const consultation_utils_1 = require("../utils/consultation.utils");
 const emailService_1 = require("../services/emailService");
 const { getUserSession, getUser } = require('../services/authService');
-const { getConsultationByPk, getConfirmedConsultationsForDate, getRecentConsultations, getActiveConsultation, getAttendedConsultations, getUserConsultations, rescheduleConsultation, createNewConsultation, } = require('../repositories/consultation.repositories');
+const { getConsultationByPk, getRecentConsultations, getActiveConsultation, getActiveConsultations, getAttendedConsultations, getUserConsultations, rescheduleConsultation, createNewConsultation, updateConsultationStatus, } = require('../repositories/consultation.repositories');
+const { getBlockedTimeslotsForDate, } = require('../repositories/timeslot.repositories');
 const { getWorksprintsForDate, createNewWorksprint, } = require('../repositories/worksprints.repositories');
 const { verifyTwoCancelled, verifyTwoUnresolved, verifyThreeUnresolved, verifyFourUnresolved, verifyFourCancelled, cancelActiveConsultation, lockUserOut, } = require('../services/consultationService');
 const { toZonedTime, format } = require('date-fns-tz');
@@ -150,16 +151,19 @@ module.exports = {
             }
             const consultation = {
                 userId: user.user_id,
-                selectedDate: selectedDate,
-                startTime: startTime,
-                endTime: endTime,
                 resolutionStatus: 'pending',
                 hasRescheduled: false,
                 chargeAmount: chargeAmount,
                 isPaid: false,
                 notes: null,
             };
-            const newConsultation = await createNewConsultation(consultation);
+            const timeslot = {
+                selectedDate,
+                startTime,
+                endTime,
+                blocked: false,
+            };
+            const newConsultation = await createNewConsultation(consultation, timeslot);
             return res
                 .status(201)
                 .json({ message: 'Booking created successfully.', newConsultation });
@@ -204,6 +208,7 @@ module.exports = {
         const allowedStatuses = [
             'pending',
             'confirmed',
+            'superseded',
             'cancelled',
             'resolved',
             'open',
@@ -216,12 +221,10 @@ module.exports = {
                 .json({ message: 'Invalid or missing status value.' });
         }
         try {
-            const consultation = await getConsultationByPk(consultationId);
+            const consultation = await updateConsultationStatus(Number(consultationId), status);
             if (!consultation) {
                 return res.status(404).json({ message: 'Consultation not found.' });
             }
-            consultation.resolutionStatus = status;
-            await consultation.save();
             return res.status(200).json({
                 message: 'Consultation status updated successfully.',
                 updatedStatus: consultation.resolutionStatus,
@@ -322,7 +325,7 @@ module.exports = {
                 });
             }
             const now = new Date();
-            const isValidNotice = (0, consultation_utils_1.isWorkingDayNotice)(consultation.selectedDate, now);
+            const isValidNotice = (0, consultation_utils_1.isWorkingDayNotice)(consultation.timeslot.selectedDate, now);
             if (!isValidNotice) {
                 return res.status(403).json({
                     message: 'Changes require at least 1 working day notice.',
@@ -338,8 +341,8 @@ module.exports = {
                 });
             }
             // Block reschedule with same date/time
-            if (consultation.selectedDate === newDate &&
-                consultation.startTime === newStartTime) {
+            if (consultation.timeslot.selectedDate === newDate &&
+                consultation.timeslot.startTime === newStartTime) {
                 return res
                     .status(400)
                     .json({ message: 'This is already your current booking time.' });
@@ -365,9 +368,6 @@ module.exports = {
             const utcDate = new Date();
             const lastDate = new Date(year, month, 0, 23, 59, 59, 999);
             const timeZone = req.query.time_zone;
-            console.log(req.query.month);
-            console.log(req.query.year);
-            console.log(timeZone);
             const today = toZonedTime(utcDate, timeZone);
             const lastDay = toZonedTime(lastDate, timeZone);
             const localDateFormatted = format(today, 'yyyy-MM-dd HH:mm:ssXXX', {
@@ -426,18 +426,33 @@ module.exports = {
             if (!(0, date_fns_1.isValid)(new Date(dateString))) {
                 throw new Error('invalid date format');
             }
-            // Fetch confirmed consultations on that date
-            const consults = await getConfirmedConsultationsForDate(date);
+            const blockedTimeslots = await getBlockedTimeslotsForDate(dateString);
             // Fetch work sprints on that date
-            const sprints = await getWorksprintsForDate(date);
+            const sprints = await getWorksprintsForDate(dateString);
             // Combine consult and sprint blocks into exclusion times
             // Final result: all time slots minus blocked ones
-            const availableTimeslots = (0, consultation_utils_1.generateAvailableTimeSlots)(consults, sprints);
+            const availableTimeslots = (0, consultation_utils_1.generateAvailableTimeSlots)(blockedTimeslots, sprints);
             return res.status(200).json({ date, availableTimeslots });
         }
         catch (err) {
             console.error('[getAvailableTimeSlots Error]', err);
             return res.status(500).json({ message: `Internal server error ${err}.` });
+        }
+    },
+    getAllActiveConsultations: async (_req, res) => {
+        try {
+            console.log('running');
+            const consultations = await getActiveConsultations();
+            if (consultations.length === 0) {
+                return res
+                    .status(401)
+                    .json({ message: 'there are no active consultations.' });
+            }
+            return res.status(200).json({ consultations });
+        }
+        catch (error) {
+            console.error('[Get Active Consultations Error]', error);
+            return res.status(500).json({ message: 'Internal server error.' });
         }
     },
 };

@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.Verification = exports.VerificationAttempt = exports.WorkSprint = exports.JobBooking = exports.Consultation = exports.Session = exports.User = exports.sequelize = void 0;
+exports.Timeslot = exports.ActionItem = exports.Verification = exports.VerificationAttempt = exports.WorkSprint = exports.JobBooking = exports.Consultation = exports.Session = exports.User = exports.sequelize = void 0;
 const sequelize_typescript_1 = require("sequelize-typescript");
 const user_model_1 = require("./user.model");
 Object.defineProperty(exports, "User", { enumerable: true, get: function () { return user_model_1.User; } });
@@ -16,6 +16,10 @@ const verificationattempt_model_1 = require("./verificationattempt.model");
 Object.defineProperty(exports, "VerificationAttempt", { enumerable: true, get: function () { return verificationattempt_model_1.VerificationAttempt; } });
 const verification_model_1 = require("./verification.model");
 Object.defineProperty(exports, "Verification", { enumerable: true, get: function () { return verification_model_1.Verification; } });
+const actionitem_model_1 = require("./actionitem.model");
+Object.defineProperty(exports, "ActionItem", { enumerable: true, get: function () { return actionitem_model_1.ActionItem; } });
+const timeslot_model_1 = require("./timeslot.model");
+Object.defineProperty(exports, "Timeslot", { enumerable: true, get: function () { return timeslot_model_1.Timeslot; } });
 const dotenv = require('dotenv');
 dotenv.config();
 const isTestEnvironment = process.env.NODE_ENV === 'test';
@@ -70,6 +74,8 @@ const sequelize = new sequelize_typescript_1.Sequelize({
         worksprint_model_1.WorkSprint,
         verificationattempt_model_1.VerificationAttempt,
         verification_model_1.Verification,
+        actionitem_model_1.ActionItem,
+        timeslot_model_1.Timeslot,
     ], // Add all models here
 });
 exports.sequelize = sequelize;

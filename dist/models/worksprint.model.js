@@ -22,6 +22,16 @@ __decorate([
 ], WorkSprint.prototype, "work_sprint_id", void 0);
 __decorate([
     (0, sequelize_typescript_1.AllowNull)(false),
+    (0, sequelize_typescript_1.Column)({ type: sequelize_typescript_1.DataType.STRING, field: 'title' }),
+    __metadata("design:type", String)
+], WorkSprint.prototype, "title", void 0);
+__decorate([
+    (0, sequelize_typescript_1.AllowNull)(true),
+    (0, sequelize_typescript_1.Column)({ type: sequelize_typescript_1.DataType.STRING, field: 'description' }),
+    __metadata("design:type", String)
+], WorkSprint.prototype, "description", void 0);
+__decorate([
+    (0, sequelize_typescript_1.AllowNull)(false),
     (0, sequelize_typescript_1.Column)({ type: sequelize_typescript_1.DataType.DATEONLY, field: 'sprint_date' }),
     __metadata("design:type", String)
 ], WorkSprint.prototype, "sprintDate", void 0);
@@ -45,6 +55,13 @@ __decorate([
     (0, sequelize_typescript_1.Column)({ field: 'updated_at' }),
     __metadata("design:type", Date)
 ], WorkSprint.prototype, "updatedAt", void 0);
+__decorate([
+    (0, sequelize_typescript_1.HasMany)(() => require('./actionitem.model').ActionItem, {
+        foreignKey: 'workSprintId',
+        onDelete: 'SET NULL',
+    }),
+    __metadata("design:type", Array)
+], WorkSprint.prototype, "actionItems", void 0);
 exports.WorkSprint = WorkSprint = __decorate([
     (0, sequelize_typescript_1.Table)({
         tableName: 'work_sprints',

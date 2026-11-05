@@ -6,5 +6,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = __importDefault(require("express"));
 const router = express_1.default.Router();
 const adminController = require('../controllers/adminController');
-router.get('/session', adminController.getCurrentAdminUser);
+const auth_1 = require("../middleware/auth");
+router.get('/session', auth_1.requireOperatorAuth, adminController.getAdminSession);
 module.exports = router;

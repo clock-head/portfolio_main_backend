@@ -49,6 +49,21 @@ __decorate([
     __metadata("design:type", String)
 ], User.prototype, "role", void 0);
 __decorate([
+    (0, sequelize_typescript_1.ForeignKey)(() => User),
+    (0, sequelize_typescript_1.AllowNull)(true),
+    (0, sequelize_typescript_1.Column)({ type: sequelize_typescript_1.DataType.INTEGER, field: 'admin_id' }),
+    __metadata("design:type", Object)
+], User.prototype, "adminId", void 0);
+__decorate([
+    (0, sequelize_typescript_1.BelongsTo)(() => User, {
+        foreignKey: 'adminId',
+        as: 'admin',
+        onUpdate: 'CASCADE',
+        onDelete: 'SET NULL',
+    }),
+    __metadata("design:type", User)
+], User.prototype, "admin", void 0);
+__decorate([
     (0, sequelize_typescript_1.Column)({ type: sequelize_typescript_1.DataType.DATE, field: 'locked_until' }),
     __metadata("design:type", Object)
 ], User.prototype, "lockedUntil", void 0);

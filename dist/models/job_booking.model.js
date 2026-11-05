@@ -23,19 +23,19 @@ __decorate([
 ], JobBooking.prototype, "job_booking_id", void 0);
 __decorate([
     (0, sequelize_typescript_1.AllowNull)(false),
-    (0, sequelize_typescript_1.Column)(sequelize_typescript_1.DataType.DATEONLY),
+    (0, sequelize_typescript_1.Column)({ type: sequelize_typescript_1.DataType.DATEONLY, field: 'start_date' }),
     __metadata("design:type", String)
-], JobBooking.prototype, "start_date", void 0);
+], JobBooking.prototype, "startDate", void 0);
 __decorate([
     (0, sequelize_typescript_1.AllowNull)(false),
-    (0, sequelize_typescript_1.Column)(sequelize_typescript_1.DataType.DATEONLY),
+    (0, sequelize_typescript_1.Column)({ type: sequelize_typescript_1.DataType.DATEONLY, field: 'end_date' }),
     __metadata("design:type", String)
-], JobBooking.prototype, "end_date", void 0);
+], JobBooking.prototype, "endDate", void 0);
 __decorate([
     (0, sequelize_typescript_1.Default)(false),
-    (0, sequelize_typescript_1.Column)(sequelize_typescript_1.DataType.BOOLEAN),
+    (0, sequelize_typescript_1.Column)({ type: sequelize_typescript_1.DataType.BOOLEAN, field: 'locked_in' }),
     __metadata("design:type", Boolean)
-], JobBooking.prototype, "locked_in", void 0);
+], JobBooking.prototype, "lockedIn", void 0);
 __decorate([
     (0, sequelize_typescript_1.Default)('booked'),
     (0, sequelize_typescript_1.Column)(sequelize_typescript_1.DataType.ENUM('booked', 'in_progress', 'revision', 'completed')),

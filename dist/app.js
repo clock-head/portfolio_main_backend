@@ -19,17 +19,31 @@ const consultationRoutes = require('./routes/consultationRoutes');
 const worksprintRoutes = require('./routes/worksprintRoutes');
 const stripeRoutes = require('./routes/stripeRoutes');
 const clientRoutes = require('./routes/clientRoutes');
+const actionItemRoutes = require('./routes/actionItemRoutes');
 exports.app = express();
 exports.app.set('trust proxy', 'loopback');
 const sessionStore = new SequelizeStore({
     db: models_1.sequelize,
     table: 'Session',
 });
+const corsOrigins = process.env.NODE_ENV === 'production'
+    ? [
+        process.env.FRONTEND_DOMAIN,
+        process.env.FRONTEND_ORIGIN,
+        process.env.FRONTEND_SUBDOMAIN,
+    ].filter((origin) => Boolean(origin))
+    : (process.env.DEV_FRONTEND_ORIGINS ||
+        'http://localhost:5173,http://localhost:5174')
+        .split(',')
+        .map((origin) => origin.trim())
+        .filter(Boolean);
+if (corsOrigins.length === 0) {
+    throw new Error('A production frontend origin must be configured.');
+}
 const corsOptions = {
-    origin: process.env.FRONTEND_DOMAIN ||
-        process.env.FRONTEND_ORIGIN ||
-        process.env.FRONTEND_SUBDOMAIN ||
-        'http://localhost:5173',
+    origin: (requestOrigin, callback) => {
+        callback(null, !requestOrigin || corsOrigins.includes(requestOrigin));
+    },
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
@@ -53,7 +67,8 @@ exports.app.use((req, res, next) => {
 });
 exports.app.use('/api/auth', authRoutes);
 exports.app.use('/api/admin', adminRoutes);
-exports.app.use('/api/consultation', consultationRoutes);
+exports.app.use('/api/consultations', consultationRoutes);
 exports.app.use('/api/client', clientRoutes);
-exports.app.use('/api/worksprint', worksprintRoutes);
+exports.app.use('/api/work-sprints', worksprintRoutes);
 exports.app.use('/api/stripe', stripeRoutes);
+exports.app.use('/api/action-items', actionItemRoutes);

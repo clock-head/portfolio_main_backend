@@ -1,9 +1,8 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 async function cancelActiveConsultation(consultation) {
-    consultation.resolutionStatus = 'cancelled';
-    await consultation.save();
-    return consultation;
+    const { updateConsultationStatus } = require('../repositories/consultation.repositories');
+    return updateConsultationStatus(consultation.consultation_id, 'cancelled');
 }
 async function lockUserOut(user, duration) {
     return user.update({

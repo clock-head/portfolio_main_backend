@@ -15,7 +15,9 @@ module.exports = {
     callWebhook: async (req, res) => {
         const sig = req.headers['stripe-signature'];
         if (typeof sig !== 'string' || !endpointSecret) {
-            return res.status(400).json({ message: 'Invalid webhook configuration.' });
+            return res
+                .status(400)
+                .json({ message: 'Invalid webhook configuration.' });
         }
         let event;
         try {
@@ -50,10 +52,8 @@ module.exports = {
                     return 'mismatch';
                 }
                 // Stripe may deliver the same event more than once.
-                if (consultation.isPaid)
+                if (consultation.resolutionStatus === 'confirmed')
                     return 'already_paid';
-                consultation.isPaid = true;
-                await consultation.save({ transaction });
                 return 'paid';
             });
             if (result === 'not_found') {
@@ -86,10 +86,13 @@ module.exports = {
             if (consultation.userId !== user.user_id) {
                 return res.status(403).json({ message: 'Consultation access denied.' });
             }
-            if (consultation.isPaid) {
-                return res.status(409).json({ message: 'Consultation is already paid.' });
+            if (consultation.resolutionStatus === 'confirmed') {
+                return res
+                    .status(409)
+                    .json({ message: 'Consultation is already paid.' });
             }
-            if (!Number.isInteger(consultation.chargeAmount) || consultation.chargeAmount <= 0) {
+            if (!Number.isInteger(consultation.chargeAmount) ||
+                consultation.chargeAmount <= 0) {
                 return res.status(422).json({ message: 'Invalid consultation price.' });
             }
             const session = await stripe.checkout.sessions.create({

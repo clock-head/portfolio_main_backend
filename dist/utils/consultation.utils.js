@@ -35,20 +35,26 @@ function isWorkingDayNotice(oldDate, now = new Date()) {
     return new Date(oldDate) >= oneDayLater;
 }
 // generates available time slots for a given date
-function generateAvailableTimeSlots(consults, sprints) {
-    const blockedTimes = new Set();
-    // base slots
+function generateAvailableTimeSlots(blockedTimeslots, sprints) {
     const allSlots = generateHourlySlots();
-    let availableTimeSlots = [];
-    consults.forEach((c) => blockedTimes.add(c.startTime));
-    sprints.forEach((sprint) => {
-        const startHour = parseInt(sprint.sprintStartTime.split(':')[0]);
-        const endHour = parseInt(sprint.sprintEndTime.split(':')[0]);
-        for (let h = startHour; h < endHour; h++) {
-            blockedTimes.add(`${h.toString().padStart(2, '0')}:00`);
-            blockedTimes.add(`${h.toString().padStart(2, '0')}:30`);
-        }
-    });
+    const toMinutes = (time) => {
+        const [hours, minutes] = time.split(':').map(Number);
+        return hours * 60 + minutes;
+    };
+    const blockedIntervals = [
+        ...blockedTimeslots.map((timeslot) => ({
+            start: toMinutes(timeslot.startTime),
+            end: toMinutes(timeslot.endTime),
+        })),
+        ...sprints.map((sprint) => ({
+            start: toMinutes(sprint.sprintStartTime),
+            end: toMinutes(sprint.sprintEndTime),
+        })),
+    ];
     // Final result: all time slots minus blocked ones
-    return (availableTimeSlots = allSlots.filter((time) => !blockedTimes.has(time)));
+    return allSlots.filter((time) => {
+        const candidateStart = toMinutes(time);
+        const candidateEnd = candidateStart + 30;
+        return !blockedIntervals.some((blocked) => candidateStart < blocked.end && candidateEnd > blocked.start);
+    });
 }

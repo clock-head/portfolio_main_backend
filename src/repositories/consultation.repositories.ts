@@ -95,10 +95,7 @@ async function getUserConsultations(userId: number) {
 
 //  Create a new consultation
 async function createNewConsultation(
-  consultationData: Omit<
-    CreationAttributes<Consultation>,
-    'timeslotId'
-  >,
+  consultationData: Omit<CreationAttributes<Consultation>, 'timeslotId'>,
   timeslotData: TimeslotCreationAttributes,
 ) {
   return sequelize.transaction(async (transaction) => {
@@ -155,10 +152,7 @@ async function updateConsultationStatus(
 
     consultation.resolutionStatus = status;
     await consultation.save({ transaction });
-    await synchronizeTimeslotBlockedState(
-      consultation.timeslotId,
-      transaction,
-    );
+    await synchronizeTimeslotBlockedState(consultation.timeslotId, transaction);
 
     return consultation;
   });
@@ -204,7 +198,7 @@ async function rescheduleConsultation(
     }
 
     consultation.timeslotId = nextTimeslot.timeslot_id;
-    consultation.hasRescheduled = true;
+    // consultation.hasRescheduled = true;
     await consultation.save({ transaction });
 
     await synchronizeTimeslotBlockedState(previousTimeslotId, transaction);
