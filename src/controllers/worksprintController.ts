@@ -1,9 +1,11 @@
 import { Request, Response } from 'express';
 const {
   getWorksprintsForDate,
+  getActiveWorksprintForDateTime,
   createNewWorksprint,
 } = require('../repositories/worksprints.repositories');
 import { parse, isValid } from 'date-fns';
+import { DateTime } from 'luxon';
 
 module.exports = {
   getWorksprintsByDate: async (req: Request, res: Response) => {
@@ -24,6 +26,32 @@ module.exports = {
       return res
         .status(500)
         .json({ message: 'Internal server error.', error: error });
+    }
+  },
+
+  getActiveWorkSprint: async (_req: Request, res: Response) => {
+    try {
+      const timeZone =
+        process.env.WORK_SPRINT_TIME_ZONE || 'Australia/Brisbane';
+      const now = DateTime.now().setZone(timeZone);
+
+      if (!now.isValid) {
+        throw new Error(`Invalid work sprint time zone: ${timeZone}`);
+      }
+
+      const workSprint = await getActiveWorksprintForDateTime(
+        now.toFormat('yyyy-MM-dd'),
+        now.toFormat('HH:mm:ss'),
+      );
+
+      if (!workSprint) {
+        return res.status(404).json({ message: 'No active work sprint.' });
+      }
+
+      return res.status(200).json({ workSprint });
+    } catch (error) {
+      console.error('[Get Active Work Sprint Error]', error);
+      return res.status(500).json({ message: 'Internal server error.' });
     }
   },
 

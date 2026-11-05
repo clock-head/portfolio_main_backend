@@ -1,7 +1,5 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-// import { Consultation } from '../models/consultation.model';
-const { Work_Sprint } = require('../models');
 const { Op } = require('sequelize');
 const models_1 = require("../models");
 // Get recent consultations for a user
@@ -19,7 +17,7 @@ async function getRecentConsultations(userId, limit = 2) {
                 [Op.gte]: oneMonthAgo,
             },
         },
-        order: [['created_at', 'DESC']],
+        order: [['createdAt', 'DESC']],
         limit,
     });
 }
@@ -36,7 +34,7 @@ async function getConfirmedConsultationsForDate(date) {
 async function getActiveConsultation(userId) {
     return require('../models/consultation.model').Consultation.findOne({
         where: {
-            user_id: userId,
+            userId,
             resolutionStatus: { [Op.in]: ['pending', 'confirmed'] },
         },
     });
@@ -46,20 +44,20 @@ async function getAttendedConsultations(userId, timeFrameInDays, limit = 2) {
     xDaysAgo.setDate(xDaysAgo.getDate() - timeFrameInDays);
     return require('../models/consultation.model').Consultation.findAll({
         where: {
-            user_id: userId,
+            userId,
             resolutionStatus: { [Op.in]: ['open', 'resolved'] },
             createdAt: {
                 [Op.gte]: xDaysAgo,
             },
         },
-        order: [['created_at', 'DESC']],
+        order: [['createdAt', 'DESC']],
         limit,
     });
 }
 async function getUserConsultations(userId) {
     return require('../models/consultation.model').Consultation.findAll({
         where: {
-            user_id: userId,
+            userId,
             resolutionStatus: {
                 [Op.in]: ['pending', 'confirmed', 'cancelled', 'open', 'resolved'],
             },
@@ -69,12 +67,6 @@ async function getUserConsultations(userId) {
 //  Create a new consultation
 async function createNewConsultation(consultationData) {
     return require('../models/consultation.model').Consultation.create(consultationData);
-}
-async function getAllConsultationsByConsultant(consultantId) {
-    console.log('Fetching consultations for consultant ID:', consultantId);
-    return require('../models/consultation.model').Consultation.findAll({
-        where: { consultant_id: consultantId },
-    });
 }
 async function rescheduleConsultation(consultation, newDate, newStartTime, newEndTime) {
     consultation.selectedDate = newDate;
@@ -88,7 +80,6 @@ module.exports = {
     getRecentConsultations,
     getConfirmedConsultationsForDate,
     getActiveConsultation,
-    getAllConsultationsByConsultant,
     getAttendedConsultations,
     getUserConsultations,
     rescheduleConsultation,

@@ -1,7 +1,7 @@
 const bcrypt = require('bcrypt');
 const crypto = require('crypto');
 // const { User, Session } = require('../models');
-import { User, Session } from '../models';
+import { sequelize, User, Session, Verification } from '../models';
 import { UserPayload, SignupBody } from '../types/User';
 import { CreationAttributes } from 'sequelize';
 import { Request, Response } from 'express';
@@ -27,6 +27,12 @@ const signupSchema = z.object({
   password: z.string().min(12),
   firstName: z.string(),
   lastName: z.string(),
+});
+
+const resetPasswordSchema = z.object({
+  email: z.string().email(),
+  password: z.string().min(12),
+  token: z.string().min(10),
 });
 
 module.exports = {
@@ -155,14 +161,7 @@ module.exports = {
       }
 
       const user = await User.findByPk(session.user_id, {
-        attributes: [
-          'user_id',
-          'email',
-          'createdAt',
-          'firstName',
-          'lastName',
-          'is_admin',
-        ],
+        attributes: ['user_id', 'email', 'firstName', 'lastName', 'is_admin'],
       });
 
       if (!user) {
@@ -178,14 +177,15 @@ module.exports = {
   sendVerificationEmail: async (req: Request, res: Response) => {
     const { email } = req.body;
 
-    console.log(email);
-
     if (!email || typeof email !== 'string' || email.length === 0) {
       return res.status(400).json({ message: 'no email entered.' });
     }
 
     try {
-      const token = await generateVerificationToken(email); // You define this
+      const token = await generateVerificationToken(
+        email,
+        VERIFICATION_SCOPES.SIGNUP_EMAIL_VERIFY,
+      );
 
       await sendVerificationEmail(email, token);
 
@@ -198,23 +198,21 @@ module.exports = {
   },
 
   sendPasswordRecoveryEmail: async (req: Request, res: Response) => {
-    console.log('sendPasswordRecoveryEmail called');
     const { email } = req.body;
-
-    console.log(email);
 
     if (!email || typeof email !== 'string' || email.length === 0) {
       return res.status(400).json({ message: 'no email entered.' });
     }
 
     try {
-      const token = await generateVerificationToken(email);
+      const token = await generateVerificationToken(
+        email,
+        VERIFICATION_SCOPES.PASSWORD_RESET_VERIFY,
+      );
 
       // if (!token) {
       //   return res.status(404).json({ message: 'User not found.' });
       // }
-      console.log('Generated token:', token);
-
       await sendRecoveryEmail(email, token);
 
       return res.status(200).json({ message: 'password recovery email sent.' });
@@ -226,24 +224,78 @@ module.exports = {
   },
 
   resetUserPassword: async (req: Request, res: Response) => {
-    const { email, password } = req.body;
+    const validation = resetPasswordSchema.safeParse(req.body);
+    if (!validation.success) {
+      return res.status(400).json({
+        message: 'A valid email, recovery token, and password are required.',
+      });
+    }
 
-    console.log(email);
+    const { email, password, token } = validation.data;
 
     try {
-      const user = await User.findOne({ where: { email } });
-
-      if (!user) return res.status(404).json({ message: 'User not found.' });
-
-      console.log('Resetting password for user:', user);
-
+      const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
       const passwordHash = await bcrypt.hash(password, 12);
-      console.log('Generated password hash:', passwordHash);
-      user.passwordHash = passwordHash;
 
-      await user.save();
+      const result = await sequelize.transaction(async (transaction) => {
+        const verification = await Verification.findOne({
+          where: {
+            tokenHash,
+            verificationType: VERIFICATION_SCOPES.PASSWORD_RESET_VERIFY,
+            consumedAt: null,
+            expiresAt: { [Op.gt]: new Date() },
+          },
+          include: [
+            {
+              model: User,
+              where: { email: email.toLowerCase() },
+              required: true,
+            },
+          ],
+          transaction,
+          lock: transaction.LOCK.UPDATE,
+        });
+
+        if (!verification?.user) return 'invalid' as const;
+
+        const user = verification.user;
+        if (
+          user.lockedUntil &&
+          isAfter(new Date(user.lockedUntil), new Date())
+        ) {
+          return 'locked' as const;
+        }
+
+        user.passwordHash = passwordHash;
+        user.lockedUntil = null;
+        verification.consumedAt = new Date();
+        verification.verificationAttempts = 0;
+
+        await user.save({ transaction });
+        await verification.save({ transaction });
+        await Session.destroy({
+          where: { user_id: user.user_id },
+          transaction,
+        });
+
+        return 'success' as const;
+      });
+
+      if (result === 'invalid') {
+        return res
+          .status(400)
+          .json({ message: 'Invalid or expired recovery token.' });
+      }
+
+      if (result === 'locked') {
+        return res.status(403).json({
+          message: 'Password recovery is temporarily disabled.',
+        });
+      }
+
       return res.status(200).json({ message: 'Password reset successful.' });
-    } catch (error: any) {
+    } catch (error) {
+      console.error('[Reset Password Error]', error);
       return res.status(500).json({ message: 'internal server error.' });
     }
   },
@@ -251,7 +303,6 @@ module.exports = {
   verifySignupEmail: async (req: Request, res: Response) => {
     const { token } = req.query;
     const scope = VERIFICATION_SCOPES.SIGNUP_EMAIL_VERIFY;
-    console.log('verifyEmail called with token:', token);
     const ip =
       req.ip || req.headers['x-forwarded-for']?.toString() || 'unknown';
 
@@ -268,21 +319,21 @@ module.exports = {
         });
       }
 
-      const user = await verifier.findValidUserByToken(token);
+      const verification = await verifier.findValidVerificationByToken(token);
 
-      if (!user) {
+      if (!verification?.user) {
         await verifier.handleInvalidToken(token);
         return res.status(404).json({ message: 'Invalid or expired token.' });
       }
 
-      if (await verifier.isUserSoftLocked(user)) {
+      if (await verifier.isUserSoftLocked(verification.user)) {
         return res.status(403).json({
           message:
             'Your email verification is temporarily disabled due to suspicious activity.',
         });
       }
 
-      await verifier.verifyUser(user);
+      await verifier.verifyUser(verification);
 
       return res.status(200).json({ message: 'Email verified successfully.' });
     } catch (error) {
@@ -296,7 +347,6 @@ module.exports = {
     const scope = VERIFICATION_SCOPES.PASSWORD_RESET_VERIFY;
     const ip =
       req.ip || req.headers['x-forwarded-for']?.toString() || 'unknown';
-    console.log('verifyResetToken called with token:', token);
 
     if (!token || typeof token !== 'string' || token.length < 10) {
       return res.status(400).json({ message: 'Invalid or missing token.' });
@@ -311,23 +361,25 @@ module.exports = {
         });
       }
 
-      const user = await verifier.findValidUserByToken(token);
+      const verification = await verifier.findValidVerificationByToken(token);
 
-      if (!user) {
+      if (!verification?.user) {
         await verifier.handleInvalidToken(token);
         return res.status(404).json({ message: 'Invalid or expired token.' });
       }
 
-      if (await verifier.isUserSoftLocked(user)) {
+      if (await verifier.isUserSoftLocked(verification.user)) {
         return res.status(403).json({
           message:
             'Your email verification is temporarily disabled due to suspicious activity.',
         });
       }
 
-      await verifier.verifyUser(user);
+      // This endpoint only previews token validity. The token must remain live
+      // until resetUserPassword consumes it while changing the password.
+      await verifier.resetIpAttempts();
 
-      return res.status(200).json({ message: 'Email verified successfully.' });
+      return res.status(200).json({ message: 'Recovery token is valid.' });
     } catch (error) {
       console.error('[verifyEmail] Error:', error);
       return res.status(500).json({ error: `Internal server error. ${error}` });

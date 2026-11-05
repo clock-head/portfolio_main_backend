@@ -55,15 +55,30 @@ const sendRecoveryEmail = async (to, token, senderName = 'Operator', senderEmail
     });
 };
 exports.sendRecoveryEmail = sendRecoveryEmail;
-const generateVerificationToken = async (email) => {
-    const user = await models_1.User.findOne({ where: { email } });
+const generateVerificationToken = async (email, verificationType) => {
+    const user = await models_1.User.findOne({ where: { email: email.toLowerCase() } });
     if (!user)
         throw new Error('User not found.');
     const token = crypto.randomBytes(32).toString('hex');
+    const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
     const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours
-    user.emailVerificationToken = token;
-    user.emailVerificationExpiresAt = expiresAt;
-    await user.save();
+    // Issuing a new token invalidates older unconsumed tokens for this purpose.
+    await models_1.Verification.destroy({
+        where: {
+            userId: user.user_id,
+            verificationType,
+            consumedAt: null,
+        },
+    });
+    await models_1.Verification.create({
+        userId: user.user_id,
+        tokenHash,
+        verificationType,
+        verificationAttempts: 0,
+        expiresAt,
+        consumedAt: null,
+    });
+    // Only the raw token is sent to the user; it is never persisted.
     return token;
 };
 exports.generateVerificationToken = generateVerificationToken;

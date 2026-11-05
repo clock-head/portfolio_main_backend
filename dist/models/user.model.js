@@ -42,6 +42,13 @@ __decorate([
     __metadata("design:type", Boolean)
 ], User.prototype, "isAdmin", void 0);
 __decorate([
+    (0, sequelize_typescript_1.Column)({
+        type: sequelize_typescript_1.DataType.ENUM('admin', 'client'),
+        field: 'role',
+    }),
+    __metadata("design:type", String)
+], User.prototype, "role", void 0);
+__decorate([
     (0, sequelize_typescript_1.Column)({ type: sequelize_typescript_1.DataType.DATE, field: 'locked_until' }),
     __metadata("design:type", Object)
 ], User.prototype, "lockedUntil", void 0);
@@ -49,33 +56,6 @@ __decorate([
     (0, sequelize_typescript_1.Column)({ type: sequelize_typescript_1.DataType.BOOLEAN, field: 'email_verified' }),
     __metadata("design:type", Boolean)
 ], User.prototype, "emailVerified", void 0);
-__decorate([
-    (0, sequelize_typescript_1.Column)({ type: sequelize_typescript_1.DataType.STRING, field: 'consultant_id' }),
-    __metadata("design:type", Object)
-], User.prototype, "consultantId", void 0);
-__decorate([
-    (0, sequelize_typescript_1.Column)({
-        type: sequelize_typescript_1.DataType.STRING,
-        field: 'email_verification_token',
-        allowNull: true,
-    }),
-    __metadata("design:type", Object)
-], User.prototype, "emailVerificationToken", void 0);
-__decorate([
-    (0, sequelize_typescript_1.Column)({
-        type: sequelize_typescript_1.DataType.DATE,
-        field: 'email_verification_expires_at',
-        allowNull: true,
-    }),
-    __metadata("design:type", Object)
-], User.prototype, "emailVerificationExpiresAt", void 0);
-__decorate([
-    (0, sequelize_typescript_1.Column)({
-        type: sequelize_typescript_1.DataType.INTEGER,
-        field: 'verification_attempts',
-    }),
-    __metadata("design:type", Number)
-], User.prototype, "verificationAttempts", void 0);
 __decorate([
     (0, sequelize_typescript_1.Column)({
         type: sequelize_typescript_1.DataType.BOOLEAN,
@@ -123,6 +103,13 @@ __decorate([
     }),
     __metadata("design:type", Array)
 ], User.prototype, "jobBookings", void 0);
+__decorate([
+    (0, sequelize_typescript_1.HasMany)(() => require('./verification.model').Verification, {
+        foreignKey: 'userId',
+        onDelete: 'CASCADE',
+    }),
+    __metadata("design:type", Array)
+], User.prototype, "verifications", void 0);
 exports.User = User = __decorate([
     (0, sequelize_typescript_1.Table)({ tableName: 'users', underscored: true })
 ], User);

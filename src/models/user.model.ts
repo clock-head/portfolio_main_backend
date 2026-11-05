@@ -10,6 +10,9 @@ import {
   UpdatedAt,
   HasMany,
   HasOne,
+  AllowNull,
+  BelongsTo,
+  ForeignKey,
 } from 'sequelize-typescript';
 import { UserCreationAttributes } from '../types/User';
 
@@ -36,34 +39,30 @@ export class User extends Model<User, UserCreationAttributes> {
   @Column({ type: DataType.BOOLEAN, field: 'is_admin' })
   isAdmin!: boolean;
 
+  @Column({
+    type: DataType.ENUM('admin', 'client'),
+    field: 'role',
+  })
+  role!: 'admin' | 'client';
+
+  @ForeignKey(() => User)
+  @AllowNull(true)
+  @Column({ type: DataType.INTEGER, field: 'admin_id' })
+  adminId!: number | null;
+
+  @BelongsTo(() => User, {
+    foreignKey: 'adminId',
+    as: 'admin',
+    onUpdate: 'CASCADE',
+    onDelete: 'SET NULL',
+  })
+  admin?: User;
+
   @Column({ type: DataType.DATE, field: 'locked_until' })
   lockedUntil!: Date | null;
 
   @Column({ type: DataType.BOOLEAN, field: 'email_verified' })
   emailVerified!: boolean;
-
-  @Column({ type: DataType.STRING, field: 'consultant_id' })
-  consultantId!: string | null;
-
-  @Column({
-    type: DataType.STRING,
-    field: 'email_verification_token',
-    allowNull: true,
-  })
-  emailVerificationToken!: string | null;
-
-  @Column({
-    type: DataType.DATE,
-    field: 'email_verification_expires_at',
-    allowNull: true,
-  })
-  emailVerificationExpiresAt!: Date | null;
-
-  @Column({
-    type: DataType.INTEGER,
-    field: 'verification_attempts',
-  })
-  verificationAttempts!: number;
 
   @Column({
     type: DataType.BOOLEAN,
@@ -106,4 +105,10 @@ export class User extends Model<User, UserCreationAttributes> {
     onDelete: 'CASCADE',
   })
   jobBookings!: import('./job_booking.model').JobBooking[];
+
+  @HasMany(() => require('./verification.model').Verification, {
+    foreignKey: 'userId',
+    onDelete: 'CASCADE',
+  })
+  verifications!: import('./verification.model').Verification[];
 }

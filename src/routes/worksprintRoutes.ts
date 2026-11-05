@@ -4,15 +4,21 @@ const worksprintController = require('../controllers/worksprintController');
 const { requireOperatorAuth } = require('../middleware/auth');
 
 router.get(
-  '/operator-worksprints',
+  '/active',
   requireOperatorAuth,
-  worksprintController.getWorksprintsByDate
+  worksprintController.getActiveWorkSprint,
+);
+
+router.get(
+  '/by-date',
+  requireOperatorAuth,
+  worksprintController.getWorksprintsByDate,
 );
 
 router.post(
   '/create',
   requireOperatorAuth,
-  worksprintController.createNewWorksprint
+  worksprintController.createNewWorksprint,
 );
 
 module.exports = router;

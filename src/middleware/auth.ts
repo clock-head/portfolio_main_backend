@@ -7,10 +7,9 @@ import { CustomRequest, CustomResponse } from 'src/types/User';
 export const requireAuth = async (
   req: CustomRequest,
   res: CustomResponse,
-  next: NextFunction
+  next: NextFunction,
 ) => {
   const rawToken = req.cookies?.session_token;
-  console.log(req.cookies);
 
   if (!rawToken) {
     console.log('no raw token');
@@ -46,7 +45,7 @@ export const requireAuth = async (
 export const requireOperatorAuth = async (
   req: CustomRequest,
   res: CustomResponse,
-  next: NextFunction
+  next: NextFunction,
 ) => {
   const rawToken = req.cookies?.session_token;
 

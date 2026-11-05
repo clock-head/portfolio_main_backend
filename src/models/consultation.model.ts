@@ -34,51 +34,52 @@ export class Consultation extends Model<
   @Column({ type: DataType.INTEGER, field: 'user_id' })
   userId!: number;
 
+  @ForeignKey(() => require('./timeslot.model').Timeslot)
   @AllowNull(false)
-  @Column({ type: DataType.DATEONLY, field: 'selected_date' })
-  selectedDate!: string;
-
-  @AllowNull(false)
-  @Column({ type: DataType.TIME, field: 'start_time' })
-  startTime!: string;
-
-  @AllowNull(false)
-  @Column({ type: DataType.TIME, field: 'end_time' })
-  endTime!: string;
+  @Column({ type: DataType.INTEGER, field: 'timeslot_id' })
+  timeslotId!: number;
 
   @AllowNull(false)
   @Column({
     type: DataType.ENUM(
       'pending',
       'confirmed',
+      'superseded',
       'cancelled',
+      'expired',
       'resolved',
-      'open'
+      'open',
     ),
     field: 'resolution_status',
   })
   resolutionStatus!:
     | 'pending'
     | 'confirmed'
+    | 'superseded'
     | 'cancelled'
+    | 'expired'
     | 'resolved'
     | 'open';
 
-  @AllowNull(false)
-  @Column({ type: DataType.BOOLEAN, field: 'has_rescheduled' })
-  hasRescheduled!: boolean;
-
-  @AllowNull(false)
-  @Column({ type: DataType.BOOLEAN, field: 'is_paid' })
-  isPaid!: boolean;
+  // @AllowNull(false)
+  // @Column({
+  //   type: DataType.INTEGER,
+  //   field: 'reschedule_count',
+  //   defaultValue: 0,
+  // })
+  // rescheduleCount!: number;
 
   @AllowNull(false)
   @Column({ type: DataType.INTEGER, field: 'charge_amount' })
   chargeAmount!: number; // in cents
 
   @AllowNull(true)
-  @Column(DataType.TIME)
+  @Column(DataType.TEXT)
   notes!: string;
+
+  // @AllowNull(true)
+  // @Column( { type: DataType.DATE, field: 'deleted_at'})
+  // deletedAt!: Date | null;
 
   @CreatedAt
   @Column({ field: 'created_at' })
@@ -90,4 +91,11 @@ export class Consultation extends Model<
 
   @BelongsTo(() => require('./user.model').User)
   user!: import('./user.model').User;
+
+  @BelongsTo(() => require('./timeslot.model').Timeslot, {
+    foreignKey: 'timeslotId',
+    onUpdate: 'CASCADE',
+    onDelete: 'RESTRICT',
+  })
+  timeslot!: import('./timeslot.model').Timeslot;
 }

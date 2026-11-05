@@ -10,6 +10,7 @@ import {
   AllowNull,
   CreatedAt,
   UpdatedAt,
+  HasMany,
 } from 'sequelize-typescript';
 
 @Table({
@@ -25,6 +26,14 @@ export class WorkSprint extends Model<
   @AutoIncrement
   @Column(DataType.INTEGER)
   work_sprint_id!: number;
+
+  @AllowNull(false)
+  @Column({ type: DataType.STRING, field: 'title' })
+  title!: string;
+
+  @AllowNull(true)
+  @Column({ type: DataType.STRING, field: 'description' })
+  description!: string;
 
   @AllowNull(false)
   @Column({ type: DataType.DATEONLY, field: 'sprint_date' })
@@ -45,4 +54,10 @@ export class WorkSprint extends Model<
   @UpdatedAt
   @Column({ field: 'updated_at' })
   updatedAt!: Date;
+
+  @HasMany(() => require('./actionitem.model').ActionItem, {
+    foreignKey: 'workSprintId',
+    onDelete: 'SET NULL',
+  })
+  actionItems!: import('./actionitem.model').ActionItem[];
 }

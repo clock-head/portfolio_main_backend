@@ -20,7 +20,7 @@ router.post('/contact', consultationController.contact);
 router.patch('/change-consultation-status/:consultationId', auth_1.requireOperatorAuth, consultationController.changeConsultationStatus);
 // (Optional) Get current user's booking
 router.get('/my-active-consultation', auth_1.requireAuth, consultationController.getActiveConsultation);
-// (Optional) Cancel a booking
+// (Optional) Cancel a bookinggetUser
 router.post('/cancel', auth_1.requireAuth, consultationController.cancelConsultation);
 // (Optional) Reschedule a booking
 router.post('/reschedule', auth_1.requireAuth, consultationController.rescheduleConsultation);

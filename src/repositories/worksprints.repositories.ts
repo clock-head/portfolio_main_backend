@@ -1,9 +1,6 @@
-import {
-  WorkSprintCreationAttributes,
-  WorkSprintPayload,
-} from '../types/WorkSprint';
 import { CreationAttributes } from 'sequelize';
-const { Op } = require('sequelize');
+import { Op } from 'sequelize';
+import { WorkSprint } from '../models/worksprint.model';
 
 // const { WorkSprint } = require('../models');
 const {
@@ -12,22 +9,32 @@ const {
 } = require('../types/WorkSprint');
 
 async function getWorksprintsForDate(date: string) {
-  return require('../models/worksprint.model').WorkSprint.findAll({
+  return WorkSprint.findAll({
     where: { sprintDate: date },
+  });
+}
+
+async function getActiveWorksprintForDateTime(date: string, time: string) {
+  return WorkSprint.findOne({
+    where: {
+      sprintDate: date,
+      sprintStartTime: { [Op.lte]: time },
+      sprintEndTime: { [Op.gt]: time },
+    },
+    order: [['sprintStartTime', 'DESC']],
   });
 }
 
 async function createNewWorksprint(
   worksprintData: CreationAttributes<
     import('../models/worksprint.model').WorkSprint
-  >
+  >,
 ) {
-  return require('../models/worksprint.model').WorkSprint.create(
-    worksprintData
-  );
+  return WorkSprint.create(worksprintData);
 }
 
 module.exports = {
   getWorksprintsForDate,
+  getActiveWorksprintForDateTime,
   createNewWorksprint,
 };

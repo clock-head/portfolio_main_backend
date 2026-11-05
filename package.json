@@ -4,10 +4,14 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "dev": "ts-node src/server.ts",
+    "dev": "cross-env NODE_ENV=development nodemon --watch src --ext ts,json --exec \"ts-node src/server.ts\"",
     "build": "tsc",
-    "start": "node dist/server.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "cross-env NODE_ENV=production node dist/server.js",
+    "test": "cross-env NODE_ENV=test jest --runInBand",
+    "test:db:check": "cross-env NODE_ENV=test ts-node src/scripts/checkTestDatabase.ts",
+    "dev:db:check": "cross-env NODE_ENV=development ts-node src/scripts/checkDevelopmentDatabase.ts",
+    "dev:db:migrate": "cross-env NODE_ENV=development sequelize-cli db:migrate --migrations-path dev-migrations",
+    "dev:db:seed": "cross-env NODE_ENV=development sequelize-cli db:seed:all --seeders-path dev-seeders"
   },
   "author": "",
   "license": "ISC",
@@ -44,6 +48,7 @@
     "@types/node": "^22.15.21",
     "@types/nodemailer": "^6.4.17",
     "@types/supertest": "^6.0.3",
+    "cross-env": "^10.1.0",
     "jest": "^30.0.2",
     "nodemon": "^3.1.10",
     "sequelize-cli": "^6.6.3",

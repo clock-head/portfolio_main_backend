@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.VerificationAttempt = exports.WorkSprint = exports.JobBooking = exports.Consultation = exports.Session = exports.User = exports.sequelize = void 0;
+exports.Verification = exports.VerificationAttempt = exports.WorkSprint = exports.JobBooking = exports.Consultation = exports.Session = exports.User = exports.sequelize = void 0;
 const sequelize_typescript_1 = require("sequelize-typescript");
 const user_model_1 = require("./user.model");
 Object.defineProperty(exports, "User", { enumerable: true, get: function () { return user_model_1.User; } });
@@ -14,17 +14,41 @@ const worksprint_model_1 = require("./worksprint.model");
 Object.defineProperty(exports, "WorkSprint", { enumerable: true, get: function () { return worksprint_model_1.WorkSprint; } });
 const verificationattempt_model_1 = require("./verificationattempt.model");
 Object.defineProperty(exports, "VerificationAttempt", { enumerable: true, get: function () { return verificationattempt_model_1.VerificationAttempt; } });
-require('dotenv').config();
+const verification_model_1 = require("./verification.model");
+Object.defineProperty(exports, "Verification", { enumerable: true, get: function () { return verification_model_1.Verification; } });
+const dotenv = require('dotenv');
+dotenv.config();
+const isTestEnvironment = process.env.NODE_ENV === 'test';
+const isProductionEnvironment = process.env.NODE_ENV === 'production';
+const databaseConfig = isProductionEnvironment
+    ? {
+        host: process.env.DB_HOST,
+        port: Number(process.env.DB_PORT || 5432),
+        username: process.env.DB_USER,
+        password: process.env.DB_PASSWORD,
+        database: process.env.DB_NAME,
+        ssl: process.env.DB_SSL === 'true',
+    }
+    : {
+        host: process.env.LOCAL_DB_HOST,
+        port: Number(process.env.LOCAL_DB_PORT || 5432),
+        username: process.env.LOCAL_DB_USER,
+        password: process.env.LOCAL_DB_PASSWORD,
+        database: isTestEnvironment
+            ? process.env.TEST_DB_NAME
+            : process.env.DEV_DB_NAME,
+        ssl: process.env.LOCAL_DB_SSL === 'true',
+    };
 const sequelize = new sequelize_typescript_1.Sequelize({
     dialect: 'postgres',
-    host: process.env.DB_HOST,
-    port: Number(process.env.DB_PORT),
-    username: process.env.DB_USER,
-    password: process.env.DB_PASSWORD,
-    database: process.env.DB_NAME,
+    host: databaseConfig.host,
+    port: databaseConfig.port,
+    username: databaseConfig.username,
+    password: databaseConfig.password,
+    database: databaseConfig.database,
     logging: false,
     dialectOptions: {
-        ssl: process.env.DB_SSL === 'true'
+        ssl: databaseConfig.ssl
             ? {
                 require: true,
                 rejectUnauthorized: false,
@@ -45,6 +69,7 @@ const sequelize = new sequelize_typescript_1.Sequelize({
         job_booking_model_1.JobBooking,
         worksprint_model_1.WorkSprint,
         verificationattempt_model_1.VerificationAttempt,
+        verification_model_1.Verification,
     ], // Add all models here
 });
 exports.sequelize = sequelize;

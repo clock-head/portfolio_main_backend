@@ -66,7 +66,7 @@ __decorate([
 ], Consultation.prototype, "chargeAmount", void 0);
 __decorate([
     (0, sequelize_typescript_1.AllowNull)(true),
-    (0, sequelize_typescript_1.Column)(sequelize_typescript_1.DataType.TIME),
+    (0, sequelize_typescript_1.Column)(sequelize_typescript_1.DataType.TEXT),
     __metadata("design:type", String)
 ], Consultation.prototype, "notes", void 0);
 __decorate([

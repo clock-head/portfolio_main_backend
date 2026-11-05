@@ -5,9 +5,9 @@ import { requireAuth, requireOperatorAuth } from '../middleware/auth';
 
 // Get Consultation by Client ID (guarded by auth middleware)
 router.get(
-  '/clients-by-consultant',
+  '/users-by-admin',
   requireOperatorAuth,
-  clientController.getClientsByConsultantId
+  clientController.getUsersByAdminId,
 );
 
 module.exports = router;

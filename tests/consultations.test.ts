@@ -1,5 +1,5 @@
 import request from 'supertest';
-import { app } from '../src/server';
+import { app } from '../src/app';
 import { User } from '../src/models/user.model';
 import { Consultation } from '../src/models/consultation.model';
 
@@ -20,9 +20,6 @@ describe('Consultation Routes', () => {
       lastName: 'User',
       isAdmin: true,
       emailVerified: true,
-      emailVerificationToken: null,
-      emailVerificationExpiresAt: null,
-      verificationAttempts: 0,
       compromised: false,
     });
 
@@ -34,9 +31,6 @@ describe('Consultation Routes', () => {
       lastName: 'Doe',
       isAdmin: false,
       emailVerified: true,
-      emailVerificationToken: null,
-      emailVerificationExpiresAt: null,
-      verificationAttempts: 0,
       compromised: false,
     });
 

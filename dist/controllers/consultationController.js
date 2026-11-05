@@ -3,7 +3,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 const consultation_utils_1 = require("../utils/consultation.utils");
 const emailService_1 = require("../services/emailService");
 const { getUserSession, getUser } = require('../services/authService');
-const { getConsultationByPk, getConfirmedConsultationsForDate, getRecentConsultations, getActiveConsultation, getAttendedConsultations, getUserConsultations, rescheduleConsultation, createNewConsultation, getAllConsultationsByConsultant, } = require('../repositories/consultation.repositories');
+const { getConsultationByPk, getConfirmedConsultationsForDate, getRecentConsultations, getActiveConsultation, getAttendedConsultations, getUserConsultations, rescheduleConsultation, createNewConsultation, } = require('../repositories/consultation.repositories');
 const { getWorksprintsForDate, createNewWorksprint, } = require('../repositories/worksprints.repositories');
 const { verifyTwoCancelled, verifyTwoUnresolved, verifyThreeUnresolved, verifyFourUnresolved, verifyFourCancelled, cancelActiveConsultation, lockUserOut, } = require('../services/consultationService');
 const { toZonedTime, format } = require('date-fns-tz');
@@ -22,20 +22,6 @@ module.exports = {
             let chargeAmount = 100;
             // should be provided by auth middleware.
             const user = req.user;
-            // const rawToken = req.cookies?.session_token;
-            // if (!rawToken)
-            //   return res.status(401).json({ message: 'No session token found.' });
-            // const tokenHash = crypto
-            //   .createHash('sha256')
-            //   .update(rawToken)
-            //   .digest('hex');
-            // const session = await Session.findOne({ where: { tokenHash } });
-            // if (!session || new Date() > session.expiresAt) {
-            //   return res.status(401).json({ message: 'Session expired or invalid.' });
-            // }
-            // const user = await User.findByPk(session.user_id, {
-            //   attributes: ['user_id', 'email', 'createdAt', 'firstName', 'lastName'],
-            // });
             if (!user) {
                 return res.status(404).json({
                     message: 'User not found. [leak-detected]: Request bypassed middleware level containment.',
@@ -282,19 +268,18 @@ module.exports = {
     },
     getUserConsultations: async (req, res) => {
         try {
-            const userId = req.query.userId;
-            const consultations = getUserConsultations(userId);
-            if (!consultations) {
-                return res
-                    .status(404)
-                    .json({ message: 'No consultations found for this user.' });
+            const user = req.user;
+            if (!user) {
+                return res.status(401).json({ message: 'Authentication required.' });
             }
+            const consultations = await getUserConsultations(user.user_id);
             return res
-                .status(201)
-                .json({ message: 'Retrieved user consultations', consultations });
+                .status(200)
+                .json({ message: 'Retrieved user consultations.', consultations });
         }
         catch (error) {
-            return res.status(500).json({ message: 'Internal Server Error.' });
+            console.error('[Get User Consultations Error]', error);
+            return res.status(500).json({ message: 'Internal server error.' });
         }
     },
     cancelConsultation: async (req, res) => {
@@ -422,30 +407,6 @@ module.exports = {
         catch (err) {
             console.error('[getAvailableDates Error]', err);
             return res.status(500).json({ message: `Internal server error ${err}.` });
-        }
-    },
-    getAllConsultationsByConsultant: async (req, res) => {
-        try {
-            const { consultantId } = req.query;
-            console.log('Consultant ID from query:', consultantId);
-            // Require Operator privileges middleware before accessing this route
-            if (!consultantId) {
-                return res.status(404).json({
-                    message: 'User not found. [leak-detected]: User should be retrieved and stored in the request object in the middleware level of the system.',
-                });
-            }
-            const consultations = await getAllConsultationsByConsultant(consultantId);
-            console.log(consultations);
-            if (!consultations) {
-                return res
-                    .status(404)
-                    .json({ message: 'No consultations found for this consultant.' });
-            }
-            return res.status(200).json({ consultations });
-        }
-        catch (error) {
-            console.error('[Get Consultations By Consultant Error]', error);
-            return res.status(500).json({ message: 'Internal server error.' });
         }
     },
     getAvailableTimeSlots: async (req, res) => {

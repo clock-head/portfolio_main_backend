@@ -37,6 +37,10 @@ export class Session extends Model<Session, SessionCreationAttributes> {
   @Column({ type: DataType.DATE, field: 'expires_at' })
   expiresAt!: Date;
 
+  // @AllowNull(true)
+  // @Column({ type: DataType.DATE, field: 'deleted_at' })
+  // deletedAt!: Date | null;
+
   @CreatedAt
   @Column({ field: 'created_at' })
   createdAt!: Date;

@@ -26,16 +26,16 @@ export class JobBooking extends Model<JobBooking> {
   job_booking_id!: number;
 
   @AllowNull(false)
-  @Column(DataType.DATEONLY)
-  start_date!: string;
+  @Column({ type: DataType.DATEONLY, field: 'start_date' })
+  startDate!: string;
 
   @AllowNull(false)
-  @Column(DataType.DATEONLY)
-  end_date!: string;
+  @Column({ type: DataType.DATEONLY, field: 'end_date' })
+  endDate!: string;
 
   @Default(false)
-  @Column(DataType.BOOLEAN)
-  locked_in!: boolean;
+  @Column({ type: DataType.BOOLEAN, field: 'locked_in' })
+  lockedIn!: boolean;
 
   @Default('booked')
   @Column(DataType.ENUM('booked', 'in_progress', 'revision', 'completed'))
@@ -48,6 +48,11 @@ export class JobBooking extends Model<JobBooking> {
   @AllowNull(true)
   @Column(DataType.TEXT)
   notes!: string | null;
+  // remove the notes column and add notes table
+
+  // @AllowNull(true)
+  // @Column({ type: DataType.DATE, field: 'deleted_at' })
+  // deletedAt!: Date | null;
 
   @ForeignKey(() => require('./user.model').User)
   @AllowNull(false)

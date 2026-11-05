@@ -1,10 +1,15 @@
 "use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.VerificationService = void 0;
 const sequelize_1 = require("sequelize");
 const date_fns_1 = require("date-fns");
 const user_model_1 = require("../models/user.model");
 const verificationattempt_model_1 = require("../models/verificationattempt.model");
+const verification_model_1 = require("../models/verification.model");
+const crypto_1 = __importDefault(require("crypto"));
 const MAX_INVALID_ATTEMPTS = 5;
 const MAX_IP_ATTEMPTS = 10;
 const LOCK_DURATION_MINUTES = 15;
@@ -12,6 +17,9 @@ class VerificationService {
     constructor(ip, scope) {
         this.ip = ip;
         this.scope = scope;
+    }
+    hashToken(token) {
+        return crypto_1.default.createHash('sha256').update(token).digest('hex');
     }
     async isIpBlocked() {
         console.log(`Checking if IP ${this.ip} is blocked for scope ${this.scope}`);
@@ -51,39 +59,49 @@ class VerificationService {
             await attempt.save();
         }
     }
-    async findValidUserByToken(token) {
-        console.log(`Finding user by token ${token} for scope ${this.scope}`);
-        return user_model_1.User.findOne({
+    async findValidVerificationByToken(token) {
+        return verification_model_1.Verification.findOne({
             where: {
-                emailVerificationToken: token,
-                emailVerificationExpiresAt: { [sequelize_1.Op.gt]: new Date() },
+                tokenHash: this.hashToken(token),
+                verificationType: this.scope,
+                consumedAt: null,
+                expiresAt: { [sequelize_1.Op.gt]: new Date() },
             },
+            include: [{ model: user_model_1.User }],
         });
     }
     async handleInvalidToken(token) {
-        console.log(`Handling invalid token ${token} for scope ${this.scope}`);
-        const user = await user_model_1.User.findOne({
-            where: { emailVerificationToken: token },
+        const verification = await verification_model_1.Verification.findOne({
+            where: {
+                tokenHash: this.hashToken(token),
+                verificationType: this.scope,
+            },
+            include: [{ model: user_model_1.User }],
         });
-        if (user) {
-            user.verificationAttempts = (user.verificationAttempts || 0) + 1;
-            if (user.verificationAttempts >= MAX_INVALID_ATTEMPTS) {
-                user.lockedUntil = (0, date_fns_1.addMinutes)(new Date(), LOCK_DURATION_MINUTES);
+        if (verification) {
+            verification.verificationAttempts += 1;
+            if (verification.verificationAttempts >= MAX_INVALID_ATTEMPTS &&
+                verification.user) {
+                verification.user.lockedUntil = (0, date_fns_1.addMinutes)(new Date(), LOCK_DURATION_MINUTES);
+                await verification.user.save();
             }
-            await user.save();
+            await verification.save();
         }
         await this.IncrementAttempts();
     }
     async isUserSoftLocked(user) {
         return !!(user.lockedUntil && (0, date_fns_1.isAfter)(new Date(user.lockedUntil), new Date()));
     }
-    async verifyUser(user) {
+    async verifyUser(verification) {
+        const user = verification.user;
+        if (!user)
+            throw new Error('Verification user not found.');
         user.emailVerified = true;
-        user.emailVerificationToken = null;
-        user.emailVerificationExpiresAt = null;
-        user.verificationAttempts = 0;
         user.lockedUntil = null;
+        verification.consumedAt = new Date();
+        verification.verificationAttempts = 0;
         await user.save();
+        await verification.save();
         await this.resetIpAttempts();
     }
 }

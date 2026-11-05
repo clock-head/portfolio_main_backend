@@ -7,6 +7,7 @@ module.exports = {
     getClientsByConsultantId: async (req, res) => {
         try {
             const { consultantId } = req.query;
+            console.log('Received request to get clients for consultant ID:', consultantId);
             if (!consultantId) {
                 return res.status(400).json({
                     message: 'Consultant ID is required.',

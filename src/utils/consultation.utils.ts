@@ -1,4 +1,4 @@
-import { Consultation } from '../models/consultation.model';
+import { Timeslot } from '../models/timeslot.model';
 import { WorkSprint } from '../models/worksprint.model';
 
 // Generates a list of time slots for consultations
@@ -44,30 +44,36 @@ function isWorkingDayNotice(oldDate: string, now = new Date()) {
 
 // generates available time slots for a given date
 function generateAvailableTimeSlots(
-  consults: Array<Consultation>,
+  blockedTimeslots: Array<Timeslot>,
   sprints: Array<WorkSprint>
 ) {
-  const blockedTimes = new Set();
-  // base slots
   const allSlots = generateHourlySlots();
-  let availableTimeSlots = [];
+  const toMinutes = (time: string) => {
+    const [hours, minutes] = time.split(':').map(Number);
+    return hours * 60 + minutes;
+  };
 
-  consults.forEach((c) => blockedTimes.add(c.startTime));
-
-  sprints.forEach((sprint) => {
-    const startHour = parseInt(sprint.sprintStartTime.split(':')[0]);
-    const endHour = parseInt(sprint.sprintEndTime.split(':')[0]);
-
-    for (let h = startHour; h < endHour; h++) {
-      blockedTimes.add(`${h.toString().padStart(2, '0')}:00`);
-      blockedTimes.add(`${h.toString().padStart(2, '0')}:30`);
-    }
-  });
+  const blockedIntervals = [
+    ...blockedTimeslots.map((timeslot) => ({
+      start: toMinutes(timeslot.startTime),
+      end: toMinutes(timeslot.endTime),
+    })),
+    ...sprints.map((sprint) => ({
+      start: toMinutes(sprint.sprintStartTime),
+      end: toMinutes(sprint.sprintEndTime),
+    })),
+  ];
 
   // Final result: all time slots minus blocked ones
-  return (availableTimeSlots = allSlots.filter(
-    (time) => !blockedTimes.has(time)
-  ));
+  return allSlots.filter((time) => {
+    const candidateStart = toMinutes(time);
+    const candidateEnd = candidateStart + 30;
+
+    return !blockedIntervals.some(
+      (blocked) =>
+        candidateStart < blocked.end && candidateEnd > blocked.start,
+    );
+  });
 }
 
 export { generateWorkingDays, generateAvailableTimeSlots, isWorkingDayNotice };

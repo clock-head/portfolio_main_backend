@@ -14,6 +14,7 @@ export interface UserPayload {
   passwordHash: string;
   firstName: string;
   lastName: string;
+  // role: 'admin' | 'consultant' | 'client' ; // next update
   isAdmin: boolean;
 }
 
@@ -23,13 +24,11 @@ export interface UserCreationAttributes {
   firstName: string;
   lastName: string;
   isAdmin: boolean;
+  // role: 'admin' | 'consultant' | 'client' ;
   emailVerified?: boolean;
-  emailVerificationToken?: string | null;
-  emailVerificationExpiresAt?: Date | null;
-  verificationAttempts?: number;
   compromised?: boolean;
   lockedUntil?: Date | null;
-  consultantId?: string | null;
+  adminId?: number | null;
 }
 
 export interface IUser {
@@ -39,6 +38,7 @@ export interface IUser {
   firstName: string;
   lastName: string;
   isAdmin: boolean;
+  // role: 'admin' | 'consultant' | 'client';
   lockedUntil: Date;
   createdAt: Date;
   updatedAt: Date;
@@ -48,7 +48,6 @@ export interface IUser {
 
 export interface CustomRequest extends Request {
   user?: User;
-  adminUser?: User;
   dbSession?: Session;
 }
 

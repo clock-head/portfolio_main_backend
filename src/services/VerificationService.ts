@@ -2,7 +2,9 @@ import { Op } from 'sequelize';
 import { addMinutes, isAfter } from 'date-fns';
 import { User } from '../models/user.model';
 import { VerificationAttempt } from '../models/verificationattempt.model';
+import { Verification } from '../models/verification.model';
 import { VerificationScope } from '../types/verificationScopes';
+import crypto from 'crypto';
 
 const MAX_INVALID_ATTEMPTS = 5;
 const MAX_IP_ATTEMPTS = 10;
@@ -15,6 +17,10 @@ export class VerificationService {
   constructor(ip: string, scope: VerificationScope) {
     this.ip = ip;
     this.scope = scope;
+  }
+
+  private hashToken(token: string): string {
+    return crypto.createHash('sha256').update(token).digest('hex');
   }
 
   async isIpBlocked(): Promise<boolean> {
@@ -63,30 +69,44 @@ export class VerificationService {
     }
   }
 
-  async findValidUserByToken(token: string): Promise<User | null> {
-    console.log(`Finding user by token ${token} for scope ${this.scope}`);
-    return User.findOne({
+  async findValidVerificationByToken(
+    token: string
+  ): Promise<Verification | null> {
+    return Verification.findOne({
       where: {
-        emailVerificationToken: token,
-        emailVerificationExpiresAt: { [Op.gt]: new Date() },
+        tokenHash: this.hashToken(token),
+        verificationType: this.scope,
+        consumedAt: null,
+        expiresAt: { [Op.gt]: new Date() },
       },
+      include: [{ model: User }],
     });
   }
 
   async handleInvalidToken(token: string): Promise<void> {
-    console.log(`Handling invalid token ${token} for scope ${this.scope}`);
-    const user = await User.findOne({
-      where: { emailVerificationToken: token },
+    const verification = await Verification.findOne({
+      where: {
+        tokenHash: this.hashToken(token),
+        verificationType: this.scope,
+      },
+      include: [{ model: User }],
     });
 
-    if (user) {
-      user.verificationAttempts = (user.verificationAttempts || 0) + 1;
+    if (verification) {
+      verification.verificationAttempts += 1;
 
-      if (user.verificationAttempts >= MAX_INVALID_ATTEMPTS) {
-        user.lockedUntil = addMinutes(new Date(), LOCK_DURATION_MINUTES);
+      if (
+        verification.verificationAttempts >= MAX_INVALID_ATTEMPTS &&
+        verification.user
+      ) {
+        verification.user.lockedUntil = addMinutes(
+          new Date(),
+          LOCK_DURATION_MINUTES
+        );
+        await verification.user.save();
       }
 
-      await user.save();
+      await verification.save();
     }
 
     await this.IncrementAttempts();
@@ -98,13 +118,16 @@ export class VerificationService {
     );
   }
 
-  async verifyUser(user: User): Promise<void> {
+  async verifyUser(verification: Verification): Promise<void> {
+    const user = verification.user;
+    if (!user) throw new Error('Verification user not found.');
+
     user.emailVerified = true;
-    user.emailVerificationToken = null;
-    user.emailVerificationExpiresAt = null;
-    user.verificationAttempts = 0;
     user.lockedUntil = null;
+    verification.consumedAt = new Date();
+    verification.verificationAttempts = 0;
     await user.save();
+    await verification.save();
     await this.resetIpAttempts();
   }
 }

@@ -2,9 +2,8 @@ import { Consultation } from '../models/consultation.model';
 import { User } from '../models/user.model';
 
 async function cancelActiveConsultation(consultation: Consultation) {
-  consultation.resolutionStatus = 'cancelled';
-  await consultation.save();
-  return consultation;
+  const { updateConsultationStatus } = require('../repositories/consultation.repositories');
+  return updateConsultationStatus(consultation.consultation_id, 'cancelled');
 }
 
 async function lockUserOut(user: User, duration: Date) {

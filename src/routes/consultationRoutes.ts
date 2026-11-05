@@ -11,13 +11,19 @@ router.get('/available-dates', consultationController.getAvailableDates);
 // Get available time slots for a specific date (public)
 router.get(
   '/available-timeslots',
-  consultationController.getAvailableTimeSlots
+  consultationController.getAvailableTimeSlots,
 );
 
 router.get(
   '/user-consultations',
   requireAuth,
-  consultationController.getUserConsultations
+  consultationController.getUserConsultations,
+);
+
+router.get(
+  '/all',
+  requireOperatorAuth,
+  consultationController.getAllActiveConsultations,
 );
 
 // Submit a new booking (guarded by auth middleware)
@@ -29,24 +35,24 @@ router.post('/contact', consultationController.contact);
 router.patch(
   '/change-consultation-status/:consultationId',
   requireOperatorAuth,
-  consultationController.changeConsultationStatus
+  consultationController.changeConsultationStatus,
 );
 
 // (Optional) Get current user's booking
 router.get(
   '/my-active-consultation',
   requireAuth,
-  consultationController.getActiveConsultation
+  consultationController.getActiveConsultation,
 );
 
-// (Optional) Cancel a booking
+// (Optional) Cancel a bookinggetUser
 router.post('/cancel', requireAuth, consultationController.cancelConsultation);
 
 // (Optional) Reschedule a booking
 router.post(
   '/reschedule',
   requireAuth,
-  consultationController.rescheduleConsultation
+  consultationController.rescheduleConsultation,
 );
 
 module.exports = router;

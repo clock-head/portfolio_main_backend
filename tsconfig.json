@@ -1,7 +1,7 @@
 {
   "compilerOptions": {
     "target": "ES2020",
-    "module": "commonjs",
+    "module": "nodenext",
     "rootDir": "./src",
     "outDir": "./dist",
     "strict": true,
@@ -11,9 +11,10 @@
     "experimentalDecorators": true, // enables Sequelize or TypeORM-style class decorators
     "emitDecoratorMetadata": true,
     "typeRoots": ["./node_modules/@types", "./src/types"],
-    "moduleResolution": "node",
+    "moduleResolution": "NodeNext",
     "resolveJsonModule": true,
-    "baseUrl": ".",
+    "noImplicitAny": true,
+    "baseUrl": "./",
     "paths": {
       "@athena/*": ["src/athena/*"],
       "@models/*": ["src/models/*"],

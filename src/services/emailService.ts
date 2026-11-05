@@ -1,7 +1,8 @@
 import { transporter } from '../utils/email';
 const bcrypt = require('bcrypt');
 const crypto = require('crypto');
-import { User, Session } from '../models';
+import { User, Verification } from '../models';
+import { VerificationScope } from '../types/verificationScopes';
 const SibApiV3Sdk = require('@sendinblue/client');
 
 const brevoClient = new SibApiV3Sdk.TransactionalEmailsApi();
@@ -88,17 +89,35 @@ export const sendRecoveryEmail = async (
   });
 };
 
-export const generateVerificationToken = async (email: string) => {
-  const user = await User.findOne({ where: { email } });
+export const generateVerificationToken = async (
+  email: string,
+  verificationType: VerificationScope
+) => {
+  const user = await User.findOne({ where: { email: email.toLowerCase() } });
   if (!user) throw new Error('User not found.');
 
   const token = crypto.randomBytes(32).toString('hex');
+  const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
   const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours
 
-  user.emailVerificationToken = token;
-  user.emailVerificationExpiresAt = expiresAt;
+  // Issuing a new token invalidates older unconsumed tokens for this purpose.
+  await Verification.destroy({
+    where: {
+      userId: user.user_id,
+      verificationType,
+      consumedAt: null,
+    },
+  });
 
-  await user.save();
+  await Verification.create({
+    userId: user.user_id,
+    tokenHash,
+    verificationType,
+    verificationAttempts: 0,
+    expiresAt,
+    consumedAt: null,
+  });
 
+  // Only the raw token is sent to the user; it is never persisted.
   return token;
 };
