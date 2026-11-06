@@ -48,7 +48,7 @@ import { parse, isValid } from 'date-fns';
 const bcrypt = require('bcrypt');
 const crypto = require('crypto');
 
-import { User, Session } from '../models';
+import { User, Session, Consultation } from '../models';
 
 import { Request, Response } from 'express';
 import { CustomRequest, CustomResponse } from '../types/User';
@@ -301,6 +301,17 @@ module.exports = {
   changeConsultationStatus: async (req: Request, res: Response) => {
     const { consultationId } = req.params;
     const { status } = req.query;
+
+    const consultation = await Consultation.findOne({
+      where: {
+        consultation_id: req.params.consultationId,
+        userId: req.user.user_id,
+      },
+    });
+
+    if (!consultation) {
+      return res.status(404).json({ message: 'Consultation not found.' });
+    }
 
     const allowedStatuses = [
       'pending',
