@@ -9,23 +9,12 @@ module.exports = {
 
         operation = 'add title and description columns to work_sprints table.';
 
-        await queryInterface.addColumn(
-          'work_sprints',
-          'title',
-          {
-            type: Sequelize.STRING,
-            allowNull: true,
-          },
-          { transaction },
-        );
-
-        await queryInterface.addColumn(
-          'work_sprints',
-          'description',
-          {
-            type: Sequelize.STRING,
-            allowNull: true,
-          },
+        await queryInterface.sequelize.query(
+          `
+          ALTER TABLE "work_sprints"
+            ADD COLUMN IF NOT EXISTS "title" VARCHAR(255),
+            ADD COLUMN IF NOT EXISTS "description" TEXT;
+          `,
           { transaction },
         );
 
@@ -64,17 +53,8 @@ module.exports = {
   },
 
   async down(queryInterface, Sequelize) {
-    await queryInterface.sequelize.transaction(async (transaction) => {
-      let operation = 'starting reverse migration.';
-      operation = 'removing title and description columns.';
-      await queryInterface.sequelize.removeColumn('work_sprints', 'title', {
-        transaction,
-      });
-      await queryInterface.sequelize.removeColumn(
-        'work_sprints',
-        'description',
-        { transaction },
-      );
-    });
+    // Migration 02 owns these columns. This reconciliation migration only
+    // ensures they exist and normalizes their data, so it has no independent
+    // schema object to remove.
   },
 };

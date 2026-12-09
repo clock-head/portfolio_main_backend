@@ -3,14 +3,14 @@ import { Request, Response } from 'express';
 
 const keyGenerator: ValueDeterminingMiddleware<string> = (
   req: Request,
-  res: Response
+  res: Response,
 ): string => {
   return req.ip ?? 'unknown'; // Use the IP address as the key
 };
 
 export const authRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 5, // Limit each IP to 100 requests per windowMs
+  max: 50, // Limit each IP to 100 requests per windowMs
   message: {
     status: 'error',
     message: 'Too many requests, please try again later.',

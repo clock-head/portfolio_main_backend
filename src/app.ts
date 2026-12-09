@@ -8,12 +8,12 @@ import { NextFunction, Request, Response } from 'express';
 import 'reflect-metadata';
 import { sequelize } from './models';
 import stripeWebhookRouter from './routes/stripeWebhook.route';
+import { errorHandler } from './middleware/errorHandler';
 
 const authRoutes = require('./routes/authRoutes');
 const adminRoutes = require('./routes/adminRoutes');
 const consultationRoutes = require('./routes/consultationRoutes');
 const worksprintRoutes = require('./routes/worksprintRoutes');
-const stripeRoutes = require('./routes/stripeRoutes');
 const clientRoutes = require('./routes/clientRoutes');
 const actionItemRoutes = require('./routes/actionItemRoutes');
 
@@ -53,7 +53,12 @@ const corsOptions = {
   },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
+  allowedHeaders: [
+    'Content-Type',
+    'Authorization',
+    'X-Requested-With',
+    'idempotency-key',
+  ],
 };
 
 app.use(
@@ -88,5 +93,5 @@ app.use('/api/admin', adminRoutes);
 app.use('/api/consultations', consultationRoutes);
 app.use('/api/client', clientRoutes);
 app.use('/api/work-sprints', worksprintRoutes);
-app.use('/api/stripe', stripeRoutes);
 app.use('/api/action-items', actionItemRoutes);
+app.use(errorHandler);

@@ -42,13 +42,6 @@ __decorate([
     __metadata("design:type", Boolean)
 ], User.prototype, "isAdmin", void 0);
 __decorate([
-    (0, sequelize_typescript_1.Column)({
-        type: sequelize_typescript_1.DataType.ENUM('admin', 'client'),
-        field: 'role',
-    }),
-    __metadata("design:type", String)
-], User.prototype, "role", void 0);
-__decorate([
     (0, sequelize_typescript_1.ForeignKey)(() => User),
     (0, sequelize_typescript_1.AllowNull)(true),
     (0, sequelize_typescript_1.Column)({ type: sequelize_typescript_1.DataType.INTEGER, field: 'admin_id' }),

@@ -8,6 +8,7 @@ import { VerificationAttempt } from './verificationattempt.model';
 import { Verification } from './verification.model';
 import { ActionItem } from './actionitem.model';
 import { Timeslot } from './timeslot.model';
+import { CheckoutAttempt } from './checkout_attempts.model';
 
 const dotenv = require('dotenv');
 dotenv.config();
@@ -25,14 +26,14 @@ const databaseConfig = isProductionEnvironment
       ssl: process.env.DB_SSL === 'true',
     }
   : {
-      host: process.env.LOCAL_DB_HOST,
-      port: Number(process.env.LOCAL_DB_PORT || 5432),
-      username: process.env.LOCAL_DB_USER,
-      password: process.env.LOCAL_DB_PASSWORD,
+      host: process.env.DEV_DB_HOST,
+      port: Number(process.env.DEV_DB_PORT || 5432),
+      username: process.env.DEV_DB_USER,
+      password: process.env.DEV_DB_PASSWORD,
       database: isTestEnvironment
         ? process.env.TEST_DB_NAME
         : process.env.DEV_DB_NAME,
-      ssl: process.env.LOCAL_DB_SSL === 'true',
+      ssl: process.env.DEV_DB_SSL === 'true',
     };
 
 const sequelize = new Sequelize({
@@ -44,13 +45,12 @@ const sequelize = new Sequelize({
   database: databaseConfig.database,
   logging: false,
   dialectOptions: {
-    ssl:
-      databaseConfig.ssl
-        ? {
-            require: true,
-            rejectUnauthorized: false,
-          }
-        : false,
+    ssl: databaseConfig.ssl
+      ? {
+          require: true,
+          rejectUnauthorized: false,
+        }
+      : false,
     keepAlive: true,
     pool: {
       max: 5,
@@ -69,6 +69,7 @@ const sequelize = new Sequelize({
     Verification,
     ActionItem,
     Timeslot,
+    CheckoutAttempt,
   ], // Add all models here
 });
 
@@ -83,4 +84,5 @@ export {
   Verification,
   ActionItem,
   Timeslot,
+  CheckoutAttempt,
 };

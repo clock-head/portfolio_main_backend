@@ -10,7 +10,7 @@ const keyGenerator = (req, res) => {
 };
 exports.authRateLimiter = (0, express_rate_limit_1.default)({
     windowMs: 15 * 60 * 1000, // 15 minutes
-    max: 5, // Limit each IP to 100 requests per windowMs
+    max: 50, // Limit each IP to 100 requests per windowMs
     message: {
         status: 'error',
         message: 'Too many requests, please try again later.',

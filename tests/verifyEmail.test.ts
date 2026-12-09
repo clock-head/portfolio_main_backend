@@ -6,6 +6,7 @@ import { User } from '../src/models/user.model';
 import { Verification } from '../src/models/verification.model';
 import { VerificationAttempt } from '../src/models/verificationattempt.model';
 import { VERIFICATION_SCOPES } from '../src/types/verificationScopes';
+import { describe, beforeEach, it, expect } from '@jest/globals';
 
 describe('signup email verification API', () => {
   let testToken: string;
@@ -37,7 +38,7 @@ describe('signup email verification API', () => {
 
   it('verifies a valid token and consumes its verification record', async () => {
     const res = await request(app).patch(
-      `/api/auth/verify-signup-email?token=${testToken}`
+      `/api/auth/verify-signup-email?token=${testToken}`,
     );
 
     expect(res.status).toBe(200);
@@ -45,7 +46,7 @@ describe('signup email verification API', () => {
 
     const user = await User.findOne({ where: { email: 'test@example.com' } });
     const verification = await Verification.findByPk(
-      crypto.createHash('sha256').update(testToken).digest('hex')
+      crypto.createHash('sha256').update(testToken).digest('hex'),
     );
     expect(user?.emailVerified).toBe(true);
     expect(verification?.consumedAt).not.toBeNull();
@@ -53,7 +54,7 @@ describe('signup email verification API', () => {
 
   it('rejects an invalid token and creates an IP attempt record', async () => {
     const res = await request(app).patch(
-      '/api/auth/verify-signup-email?token=wrong-token-999'
+      '/api/auth/verify-signup-email?token=wrong-token-999',
     );
 
     expect(res.status).toBe(404);
@@ -62,9 +63,7 @@ describe('signup email verification API', () => {
     const attempts = await VerificationAttempt.findAll();
     expect(attempts).toHaveLength(1);
     expect(attempts[0].ip).toBeDefined();
-    expect(attempts[0].scope).toBe(
-      VERIFICATION_SCOPES.SIGNUP_EMAIL_VERIFY
-    );
+    expect(attempts[0].scope).toBe(VERIFICATION_SCOPES.SIGNUP_EMAIL_VERIFY);
     expect(attempts[0].attempts).toBe(1);
   });
 
@@ -77,7 +76,7 @@ describe('signup email verification API', () => {
     });
 
     const res = await request(app).patch(
-      `/api/auth/verify-signup-email?token=${testToken}`
+      `/api/auth/verify-signup-email?token=${testToken}`,
     );
 
     expect(res.status).toBe(429);
@@ -92,7 +91,7 @@ describe('signup email verification API', () => {
     }
 
     const res = await request(app).patch(
-      `/api/auth/verify-signup-email?token=${testToken}`
+      `/api/auth/verify-signup-email?token=${testToken}`,
     );
 
     expect(res.status).toBe(403);

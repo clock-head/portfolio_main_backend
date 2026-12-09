@@ -3,9 +3,7 @@ export interface ConsultationPayload {
   userId: number;
   timeslotId: number;
   resolutionStatus: string;
-  hasRescheduled: boolean;
   chargeAmount: number;
-  isPaid: boolean;
   notes: string;
 }
 
@@ -20,8 +18,9 @@ export interface ConsultationCreationAttributes {
     | 'cancelled'
     | 'resolved'
     | 'open';
-  hasRescheduled: boolean;
+
   chargeAmount: number;
-  isPaid: boolean;
+
   notes?: string | null;
+  adminId?: number;
 }

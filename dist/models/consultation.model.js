@@ -28,7 +28,7 @@ __decorate([
 ], Consultation.prototype, "userId", void 0);
 __decorate([
     (0, sequelize_typescript_1.ForeignKey)(() => require('./timeslot.model').Timeslot),
-    (0, sequelize_typescript_1.AllowNull)(false),
+    (0, sequelize_typescript_1.AllowNull)(true),
     (0, sequelize_typescript_1.Column)({ type: sequelize_typescript_1.DataType.INTEGER, field: 'timeslot_id' }),
     __metadata("design:type", Number)
 ], Consultation.prototype, "timeslotId", void 0);

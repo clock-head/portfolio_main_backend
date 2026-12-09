@@ -35,7 +35,7 @@ export class Consultation extends Model<
   userId!: number;
 
   @ForeignKey(() => require('./timeslot.model').Timeslot)
-  @AllowNull(false)
+  @AllowNull(true)
   @Column({ type: DataType.INTEGER, field: 'timeslot_id' })
   timeslotId!: number;
 

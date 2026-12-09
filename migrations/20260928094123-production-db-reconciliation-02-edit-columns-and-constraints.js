@@ -83,23 +83,12 @@ module.exports = {
 
       operation = 'add title and description columns to work sprints table.';
 
-      await queryInterface.addColumn(
-        'work_sprints',
-        'title',
-        {
-          type: Sequelize.STRING,
-          allowNull: true,
-        },
-        { transaction },
-      );
-
-      await queryInterface.addColumn(
-        'work_sprints',
-        'description',
-        {
-          type: Sequelize.TEXT,
-          allowNull: true,
-        },
+      await queryInterface.sequelize.query(
+        `
+        ALTER TABLE "work_sprints"
+          ADD COLUMN IF NOT EXISTS "title" VARCHAR(255),
+          ADD COLUMN IF NOT EXISTS "description" TEXT;
+        `,
         { transaction },
       );
 
@@ -128,7 +117,7 @@ module.exports = {
         'create function and trigger for start_time and end_time defaults.';
 
       await queryInterface.sequelize.query(
-        `CREATE FUNCTION set_default_work_sprint_title()
+        `CREATE OR REPLACE FUNCTION set_default_work_sprint_title()
         RETURNS trigger
         LANGUAGE plpgsql
         AS $$
@@ -148,23 +137,33 @@ module.exports = {
       );
 
       await queryInterface.sequelize.query(
+        `DROP TRIGGER IF EXISTS work_sprints_default_title ON work_sprints`,
+        { transaction },
+      );
+
+      await queryInterface.sequelize.query(
         `CREATE TRIGGER work_sprints_default_title
         BEFORE INSERT ON work_sprints
         FOR EACH ROW
         EXECUTE FUNCTION set_default_work_sprint_title()`,
         { transaction },
       );
+
+      await transaction.commit();
     } catch (error) {
       console.error('Error occurred while running migration:', error);
       console.error('Operation during error:', operation);
+      await transaction.rollback();
       throw error;
     }
   },
 
   async down(queryInterface, Sequelize) {
     const transaction = await queryInterface.sequelize.transaction();
+    let operation = 'starting reverse migration';
 
     try {
+      operation = 'restoring consultation resolution enum';
       await queryInterface.sequelize.query(
         `
       ALTER TABLE "consultations" ALTER COLUMN "resolution_status" TYPE "enum_consultations_resolution_status" USING "resolution_status"::text::"enum_consultations_resolution_status";
@@ -231,17 +230,14 @@ module.exports = {
         { transaction },
       );
 
-      await queryInterface.removeConstraint(
-        'action_items',
-        'action_items_work_sprint_id_fkey',
-        { transaction },
-      );
+      await transaction.commit();
     } catch (error) {
       console.error(
         'Error occurred while running down migration script:',
         error,
       );
       console.error('Operation during error:', operation);
+      await transaction.rollback();
       throw error;
     }
   },

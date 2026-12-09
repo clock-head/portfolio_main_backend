@@ -17,15 +17,15 @@ module.exports = {
     logging: false,
   },
   staging: {
-    username: process.env.STAGING_DB_USER,
-    password: process.env.STAGING_DB_PASSWORD,
-    database: process.env.STAGING_DB,
-    host: process.env.STAGING_DB_HOST,
-    port: process.env.STAGING_DB_PORT,
+    username: process.env.DEV_DB_USER,
+    password: process.env.DEV_DB_PASSWORD,
+    database: process.env.TEST_DB_NAME,
+    host: process.env.DEV_DB_HOST,
+    port: process.env.DEV_DB_PORT,
     dialect: 'postgres',
     dialectOptions: {
       ssl:
-        process.env.STAGING_DB_SSL === 'true'
+        process.env.DEV_DB_SSL === 'true'
           ? { require: true, rejectUnauthorized: false }
           : false,
     },
@@ -33,15 +33,15 @@ module.exports = {
   },
 
   test: {
-    username: process.env.LOCAL_DB_USER,
-    password: process.env.LOCAL_DB_PASSWORD,
+    username: process.env.DEV_DB_USER,
+    password: process.env.DEV_DB_PASSWORD,
     database: process.env.TEST_DB_NAME,
-    host: process.env.LOCAL_DB_HOST,
-    port: process.env.LOCAL_DB_PORT,
+    host: process.env.DEV_DB_HOST,
+    port: process.env.DEV_DB_PORT,
     dialect: 'postgres',
     dialectOptions: {
       ssl:
-        process.env.LOCAL_DB_SSL === 'true'
+        process.env.DEV_DB_SSL === 'true'
           ? { require: true, rejectUnauthorized: false }
           : false,
     },

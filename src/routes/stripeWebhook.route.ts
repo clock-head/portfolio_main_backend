@@ -1,8 +1,8 @@
 import { Router } from 'express';
-const stripeController = require('../controllers/stripeController');
+import stripeController from '../controllers/stripeController';
 
 const router = Router();
 
-router.post('/', stripeController.callWebhook);
+router.post('/consultation', stripeController.callConsultationWebhook);
 
 export default router;

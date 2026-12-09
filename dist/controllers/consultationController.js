@@ -4,8 +4,8 @@ const consultation_utils_1 = require("../utils/consultation.utils");
 const emailService_1 = require("../services/emailService");
 const { getUserSession, getUser } = require('../services/authService');
 const { getConsultationByPk, getRecentConsultations, getActiveConsultation, getActiveConsultations, getAttendedConsultations, getUserConsultations, rescheduleConsultation, createNewConsultation, updateConsultationStatus, } = require('../repositories/consultation.repositories');
-const { getBlockedTimeslotsForDate, } = require('../repositories/timeslot.repositories');
-const { getWorksprintsForDate, createNewWorksprint, } = require('../repositories/worksprints.repositories');
+const { findTimeslotById, findBlockedTimeslotsByDate, } = require('../repositories/timeslot.repositories');
+const { createNewWorksprint, } = require('../repositories/worksprints.repositories');
 const { verifyTwoCancelled, verifyTwoUnresolved, verifyThreeUnresolved, verifyFourUnresolved, verifyFourCancelled, cancelActiveConsultation, lockUserOut, } = require('../services/consultationService');
 const { toZonedTime, format } = require('date-fns-tz');
 const { Op } = require('sequelize');
@@ -14,7 +14,7 @@ const date_fns_1 = require("date-fns");
 const bcrypt = require('bcrypt');
 const crypto = require('crypto');
 const models_1 = require("../models");
-module.exports = {
+const consultationController = {
     createConsultation: async (req, res) => {
         // typescript compiler is looking for a user object here
         try {
@@ -204,7 +204,17 @@ module.exports = {
     },
     changeConsultationStatus: async (req, res) => {
         const { consultationId } = req.params;
+        const { customerId } = req.body;
         const { status } = req.query;
+        const consultation = await models_1.Consultation.findOne({
+            where: {
+                consultation_id: req.params.consultationId,
+                userId: customerId,
+            },
+        });
+        if (!consultation) {
+            return res.status(404).json({ message: 'Consultation not found.' });
+        }
         const allowedStatuses = [
             'pending',
             'confirmed',
@@ -262,10 +272,26 @@ module.exports = {
             if (!consultation) {
                 return res.status(404).json({ message: 'No active booking found.' });
             }
-            return res.status(200).json({ consultation });
+            const timeslot = await findTimeslotById(consultation.timeslotId);
+            if (!timeslot) {
+                return res
+                    .status(404)
+                    .json({ message: 'no timeslot associated with this consultation.' });
+            }
+            const date = new Date(timeslot.selectedDate);
+            const dateString = date.toISOString().split('T')[0]; // Format as YYYY-MM-DD
+            const dateStartTimeString = `${dateString}T${timeslot.startTime}`;
+            if (Date.now() > new Date(dateStartTimeString).getTime()) {
+                return res.status(410).json({ message: 'Booking has expired.' });
+            }
+            return res.status(200).json({ consultation, timeslot });
         }
         catch (err) {
-            console.error('[Get Booking Error]', err);
+            console.error('[Get Active Consultation Error]', {
+                err,
+                message: err instanceof Error ? err.message : 'Unknown error',
+                stack: err instanceof Error ? err.stack : undefined,
+            });
             return res.status(500).json({ message: 'Internal server error.' });
         }
     },
@@ -426,12 +452,12 @@ module.exports = {
             if (!(0, date_fns_1.isValid)(new Date(dateString))) {
                 throw new Error('invalid date format');
             }
-            const blockedTimeslots = await getBlockedTimeslotsForDate(dateString);
+            const blockedTimeslots = await findBlockedTimeslotsByDate(dateString);
             // Fetch work sprints on that date
-            const sprints = await getWorksprintsForDate(dateString);
+            //  const sprints = await getWorksprintsForDate(dateString);
             // Combine consult and sprint blocks into exclusion times
             // Final result: all time slots minus blocked ones
-            const availableTimeslots = (0, consultation_utils_1.generateAvailableTimeSlots)(blockedTimeslots, sprints);
+            const availableTimeslots = (0, consultation_utils_1.generateAvailableTimeSlots)(blockedTimeslots);
             return res.status(200).json({ date, availableTimeslots });
         }
         catch (err) {
@@ -456,3 +482,4 @@ module.exports = {
         }
     },
 };
+exports.default = consultationController;

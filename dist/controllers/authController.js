@@ -66,7 +66,12 @@ module.exports = {
                 .json({ message: 'User created successfully.', user: newUser });
         }
         catch (err) {
-            console.log(models_1.User);
+            console.log('Error during signup:', err);
+            console.error('[Sign up  Error]', {
+                err,
+                message: err instanceof Error ? err.message : 'Unknown error',
+                stack: err instanceof Error ? err.stack : undefined,
+            });
             return res.status(500).json({ error: `Internal server error: ${err}` });
         }
     },
@@ -97,7 +102,9 @@ module.exports = {
             console.error('Login error:', err);
             return res
                 .status(500)
-                .json({ error: err.message || 'Internal server error.' });
+                .json({
+                error: err instanceof Error ? err.message : 'Internal server error.',
+            });
         }
     },
     logout: async (req, res) => {

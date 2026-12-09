@@ -15,7 +15,7 @@ const generateHourlySlots = () => {
 function generateWorkingDays(
   startDate: Date,
   daysInMonth: number,
-  offsetDays: number
+  offsetDays: number,
 ) {
   const dates = [];
   const cursor = new Date(startDate); // Date is mutable, and cloning it like this protects the original from being mutated during iteration.
@@ -43,10 +43,7 @@ function isWorkingDayNotice(oldDate: string, now = new Date()) {
 }
 
 // generates available time slots for a given date
-function generateAvailableTimeSlots(
-  blockedTimeslots: Array<Timeslot>,
-  sprints: Array<WorkSprint>
-) {
+function generateAvailableTimeSlots(blockedTimeslots: Array<Timeslot>) {
   const allSlots = generateHourlySlots();
   const toMinutes = (time: string) => {
     const [hours, minutes] = time.split(':').map(Number);
@@ -58,10 +55,6 @@ function generateAvailableTimeSlots(
       start: toMinutes(timeslot.startTime),
       end: toMinutes(timeslot.endTime),
     })),
-    ...sprints.map((sprint) => ({
-      start: toMinutes(sprint.sprintStartTime),
-      end: toMinutes(sprint.sprintEndTime),
-    })),
   ];
 
   // Final result: all time slots minus blocked ones
@@ -70,8 +63,7 @@ function generateAvailableTimeSlots(
     const candidateEnd = candidateStart + 30;
 
     return !blockedIntervals.some(
-      (blocked) =>
-        candidateStart < blocked.end && candidateEnd > blocked.start,
+      (blocked) => candidateStart < blocked.end && candidateEnd > blocked.start,
     );
   });
 }

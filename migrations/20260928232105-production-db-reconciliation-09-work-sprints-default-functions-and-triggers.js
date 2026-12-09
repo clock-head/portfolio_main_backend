@@ -12,7 +12,7 @@ module.exports = {
 
           await queryInterface.sequelize.query(
             `
-              CREATE FUNCTION set_default_work_sprint_title()
+              CREATE OR REPLACE FUNCTION set_default_work_sprint_title()
               RETURNS trigger
               LANGUAGE plpgsql
               AS $$
@@ -32,6 +32,11 @@ module.exports = {
           );
 
           operation = 'creating trigger';
+
+          await queryInterface.sequelize.query(
+            `DROP TRIGGER IF EXISTS work_sprints_default_title ON work_sprints;`,
+            { transaction },
+          );
 
           await queryInterface.sequelize.query(
             `
@@ -54,23 +59,7 @@ module.exports = {
   },
 
   async down(queryInterface, Sequelize) {
-    let operation = 'starting reverse migration.';
-
-    try {
-      await queryInterface.sequelize.transaction(async (transaction) => {
-        operation = 'drop trigger.';
-        await queryInterface.sequelize.query(
-          `DROP TRIGGER IF EXISTS work_sprints_default_title ON work_sprints;`,
-        );
-
-        operation = 'drop function';
-        await queryInterface.sequelize.query(`
-          DROP FUNCTION IF EXISTS set_default_work_sprint_title();
-          `);
-      });
-    } catch (error) {
-      console.error('error migrating at: ', operation);
-      throw error;
-    }
+    // Migration 02 owns the function and trigger. This reconciliation
+    // migration only makes their definitions repeatable.
   },
 };

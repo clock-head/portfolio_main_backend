@@ -21,11 +21,11 @@ const {
 } = require('../repositories/consultation.repositories');
 
 const {
-  getBlockedTimeslotsForDate,
+  findTimeslotById,
+  findBlockedTimeslotsByDate,
 } = require('../repositories/timeslot.repositories');
 
 const {
-  getWorksprintsForDate,
   createNewWorksprint,
 } = require('../repositories/worksprints.repositories');
 
@@ -62,7 +62,7 @@ interface AuthResponse extends Response {
   user?: User;
 }
 
-module.exports = {
+const consultationController = {
   createConsultation: async (req: AuthRequest, res: AuthResponse) => {
     // typescript compiler is looking for a user object here
     try {
@@ -300,12 +300,13 @@ module.exports = {
 
   changeConsultationStatus: async (req: Request, res: Response) => {
     const { consultationId } = req.params;
+    const { customerId } = req.body;
     const { status } = req.query;
 
     const consultation = await Consultation.findOne({
       where: {
         consultation_id: req.params.consultationId,
-        userId: req.user.user_id,
+        userId: customerId,
       },
     });
 
@@ -387,9 +388,29 @@ module.exports = {
         return res.status(404).json({ message: 'No active booking found.' });
       }
 
-      return res.status(200).json({ consultation });
+      const timeslot = await findTimeslotById(consultation.timeslotId);
+
+      if (!timeslot) {
+        return res
+          .status(404)
+          .json({ message: 'no timeslot associated with this consultation.' });
+      }
+
+      const date = new Date(timeslot.selectedDate);
+      const dateString = date.toISOString().split('T')[0]; // Format as YYYY-MM-DD
+      const dateStartTimeString = `${dateString}T${timeslot.startTime}`;
+
+      if (Date.now() > new Date(dateStartTimeString).getTime()) {
+        return res.status(410).json({ message: 'Booking has expired.' });
+      }
+
+      return res.status(200).json({ consultation, timeslot });
     } catch (err) {
-      console.error('[Get Booking Error]', err);
+      console.error('[Get Active Consultation Error]', {
+        err,
+        message: err instanceof Error ? err.message : 'Unknown error',
+        stack: err instanceof Error ? err.stack : undefined,
+      });
       return res.status(500).json({ message: 'Internal server error.' });
     }
   },
@@ -605,17 +626,14 @@ module.exports = {
         throw new Error('invalid date format');
       }
 
-      const blockedTimeslots = await getBlockedTimeslotsForDate(dateString);
+      const blockedTimeslots = await findBlockedTimeslotsByDate(dateString);
 
       // Fetch work sprints on that date
-      const sprints = await getWorksprintsForDate(dateString);
+      //  const sprints = await getWorksprintsForDate(dateString);
 
       // Combine consult and sprint blocks into exclusion times
       // Final result: all time slots minus blocked ones
-      const availableTimeslots = generateAvailableTimeSlots(
-        blockedTimeslots,
-        sprints,
-      );
+      const availableTimeslots = generateAvailableTimeSlots(blockedTimeslots);
 
       return res.status(200).json({ date, availableTimeslots });
     } catch (err) {
@@ -645,3 +663,5 @@ module.exports = {
     }
   },
 };
+
+export default consultationController;

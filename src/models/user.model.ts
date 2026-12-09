@@ -39,12 +39,6 @@ export class User extends Model<User, UserCreationAttributes> {
   @Column({ type: DataType.BOOLEAN, field: 'is_admin' })
   isAdmin!: boolean;
 
-  @Column({
-    type: DataType.ENUM('admin', 'client'),
-    field: 'role',
-  })
-  role!: 'admin' | 'client';
-
   @ForeignKey(() => User)
   @AllowNull(true)
   @Column({ type: DataType.INTEGER, field: 'admin_id' })

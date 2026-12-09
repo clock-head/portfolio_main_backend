@@ -1,6 +1,7 @@
 import express from 'express';
 const router = express.Router();
-const consultationController = require('../controllers/consultationController');
+import consultationController from '../controllers/consultationController';
+import stripeController from '../controllers/stripeController';
 import { requireAuth, requireOperatorAuth } from '../middleware/auth';
 
 // Booking Routes
@@ -53,6 +54,12 @@ router.post(
   '/reschedule',
   requireAuth,
   consultationController.rescheduleConsultation,
+);
+
+router.post(
+  '/:consultationId/checkout',
+  requireAuth,
+  stripeController.createConsultationCheckoutSession,
 );
 
 module.exports = router;

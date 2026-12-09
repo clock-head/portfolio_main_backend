@@ -9,6 +9,24 @@ async function createNewTimeslot(
   return Timeslot.create(timeslot, { transaction });
 }
 
+async function findTimeslotById(timeslotId: number, transaction?: Transaction) {
+  return Timeslot.findByPk(timeslotId, { transaction });
+}
+
+async function findBlockedTimeslotsByDate(
+  date: string,
+  transaction?: Transaction,
+) {
+  return await Timeslot.findAll({
+    where: {
+      selectedDate: date,
+      blocked: true,
+    },
+    order: [['startTime', 'ASC']],
+    transaction,
+  });
+}
+
 async function findOrCreateTimeslot(
   timeslot: TimeslotCreationAttributes,
   transaction?: Transaction,
@@ -29,18 +47,9 @@ async function findOrCreateTimeslot(
   return record;
 }
 
-async function getBlockedTimeslotsForDate(date: string) {
-  return Timeslot.findAll({
-    where: {
-      selectedDate: date,
-      blocked: true,
-    },
-    order: [['startTime', 'ASC']],
-  });
-}
-
 module.exports = {
   createNewTimeslot,
   findOrCreateTimeslot,
-  getBlockedTimeslotsForDate,
+  findBlockedTimeslotsByDate,
+  findTimeslotById,
 };

@@ -3,86 +3,71 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
+exports.stripe = void 0;
 const models_1 = require("../models");
+const checkoutattempt_repositories_1 = require("../repositories/checkoutattempt.repositories");
+const stripeServices_1 = require("../services/stripeServices");
+const StripeError_1 = require("../errors/StripeError");
 const stripe_1 = __importDefault(require("stripe"));
 const dotenv_1 = __importDefault(require("dotenv"));
 dotenv_1.default.config();
-const stripe = new stripe_1.default(process.env.STRIPE_SECRET_KEY, {
+exports.stripe = new stripe_1.default(process.env.STRIPE_SECRET_KEY, {
     apiVersion: '2025-06-30.basil',
 });
 const endpointSecret = process.env.STRIPE_WEBHOOK_SECRET;
-module.exports = {
-    callWebhook: async (req, res) => {
+const stripeController = {
+    callConsultationWebhook: async (req, res) => {
         const sig = req.headers['stripe-signature'];
-        if (typeof sig !== 'string' || !endpointSecret) {
-            return res
-                .status(400)
-                .json({ message: 'Invalid webhook configuration.' });
+        if (typeof sig !== 'string') {
+            throw StripeError_1.StripeError.invalidWebhook('signature not found.');
+        }
+        if (!endpointSecret) {
+            throw new Error('Stripe webhook signing secret is missing.');
         }
         let event;
         try {
-            event = stripe.webhooks.constructEvent(req.body, sig, endpointSecret);
+            event = exports.stripe.webhooks.constructEvent(req.body, sig, endpointSecret);
         }
         catch (error) {
-            console.error('[Webhook Error]', error);
-            return res.status(400).send(`Webhook Error: ${error.message}`);
-        }
-        if (event.type !== 'checkout.session.completed') {
-            return res.status(200).json({ received: true });
-        }
-        const session = event.data.object;
-        const consultationId = Number(session.metadata?.consultationId);
-        const metadataUserId = Number(session.metadata?.userId);
-        if (session.payment_status !== 'paid' ||
-            !Number.isInteger(consultationId) ||
-            !Number.isInteger(metadataUserId)) {
-            return res.status(400).json({ message: 'Invalid checkout session.' });
-        }
-        try {
-            const result = await models_1.sequelize.transaction(async (transaction) => {
-                const consultation = await models_1.Consultation.findByPk(consultationId, {
-                    transaction,
-                    lock: transaction.LOCK.UPDATE,
-                });
-                if (!consultation)
-                    return 'not_found';
-                if (consultation.userId !== metadataUserId ||
-                    session.currency?.toLowerCase() !== 'usd' ||
-                    session.amount_total !== consultation.chargeAmount) {
-                    return 'mismatch';
-                }
-                // Stripe may deliver the same event more than once.
-                if (consultation.resolutionStatus === 'confirmed')
-                    return 'already_paid';
-                return 'paid';
-            });
-            if (result === 'not_found') {
-                return res.status(404).json({ message: 'Consultation not found.' });
+            if (error instanceof stripe_1.default.errors.StripeSignatureVerificationError ||
+                error instanceof SyntaxError) {
+                throw StripeError_1.StripeError.invalidWebhook(error);
             }
-            if (result === 'mismatch') {
-                console.error('[Stripe Webhook] Checkout data did not match booking.');
-                return res.status(400).json({ message: 'Checkout data mismatch.' });
-            }
-            return res.status(200).json({ received: true });
+            throw error;
         }
-        catch (error) {
-            console.error('[Stripe Webhook Processing Error]', error);
-            return res.status(500).json({ message: 'Webhook processing failed.' });
+        switch (event.type) {
+            case 'checkout.session.completed':
+                await (0, stripeServices_1.resolvePaidCheckout)(event);
+                break;
+            case 'checkout.session.expired':
+                await (0, stripeServices_1.releaseCheckoutHold)(event);
+                break;
         }
+        return res.sendStatus(200);
     },
-    createCheckoutSession: async (req, res) => {
+    createConsultationCheckoutSession: async (req, res) => {
         const user = req.user;
-        const { consultationId } = req.body;
+        const rawId = req.params.consultationId;
+        const consultationId = Number(rawId);
+        const requestKey = req.get('idempotency-key');
+        if (!requestKey) {
+            return res.status(400).json({ message: 'Missing Idempotency-Key.' });
+        }
+        if (!/^[1-9]\d*$/.test(rawId) || !Number.isSafeInteger(consultationId)) {
+            return res.status(400).json({ message: 'Invalid consultation ID.' });
+        }
         if (!user) {
             return res.status(401).json({ message: 'Authentication required.' });
         }
-        if (!Number.isInteger(consultationId)) {
-            return res.status(400).json({ message: 'Invalid consultation ID.' });
-        }
         try {
-            const consultation = await models_1.Consultation.findByPk(consultationId);
+            const consultation = await models_1.Consultation.findByPk(Number(consultationId));
             if (!consultation)
                 return res.status(404).json({ message: 'Consultation not found.' });
+            if (consultation.resolutionStatus === 'superseded') {
+                return res
+                    .status(409)
+                    .json({ message: 'Consultation has been superseded.' });
+            }
             if (consultation.userId !== user.user_id) {
                 return res.status(403).json({ message: 'Consultation access denied.' });
             }
@@ -95,9 +80,44 @@ module.exports = {
                 consultation.chargeAmount <= 0) {
                 return res.status(422).json({ message: 'Invalid consultation price.' });
             }
-            const session = await stripe.checkout.sessions.create({
+            const result = await models_1.sequelize.transaction(async (transaction) => {
+                const timeslot = await models_1.Timeslot.findByPk(consultation.timeslotId, {
+                    transaction,
+                    lock: transaction.LOCK.UPDATE,
+                });
+                if (!timeslot)
+                    return { outcome: 'not_found' };
+                const [checkoutAttempt, wasCreated] = await (0, checkoutattempt_repositories_1.findExactOrCreateNewCheckoutAttempt)(consultation, requestKey, transaction);
+                if (timeslot.blocked && !wasCreated) {
+                    return {
+                        outcome: 'retry_owned_hold',
+                        checkoutAttempt,
+                    };
+                }
+                if (timeslot.blocked)
+                    return { outcome: 'unavailable' };
+                await timeslot.update({ blocked: true }, { transaction });
+                console.log('code ran up to this point.');
+                return { outcome: 'claimed', checkoutAttempt };
+            });
+            // console.log(outcome);
+            if (result.outcome === 'not_found') {
+                return res.status(404).json({
+                    message: 'Timeslot not found.',
+                });
+            }
+            if (result.outcome === 'unavailable') {
+                console.log('ran');
+                console.log('consultation id:', consultationId);
+                return res.status(409).json({
+                    message: 'Timeslot is no longer available.',
+                });
+            }
+            const checkoutAttempt = result.checkoutAttempt;
+            console.log('continued to run:', consultationId);
+            const session = await exports.stripe.checkout.sessions
+                .create({
                 mode: 'payment',
-                payment_method_types: ['card'],
                 line_items: [
                     {
                         price_data: {
@@ -105,7 +125,7 @@ module.exports = {
                             product_data: {
                                 name: 'Consultation Booking',
                             },
-                            unit_amount: consultation.chargeAmount,
+                            unit_amount: checkoutAttempt.amount,
                         },
                         quantity: 1,
                     },
@@ -118,8 +138,14 @@ module.exports = {
                     userId: String(user.user_id),
                 },
             }, {
-                idempotencyKey: `consultation-checkout-${consultation.consultation_id}`,
+                idempotencyKey: `consultation-checkout-${checkoutAttempt.checkout_attempt_id}`,
+            })
+                .catch((cause) => {
+                throw StripeError_1.StripeError.checkoutFailed(cause);
             });
+            console.log('called stripe checkout sessions.', consultation.consultation_id);
+            checkoutAttempt.stripeCheckoutSessionId = session.id;
+            await checkoutAttempt.save();
             // console.log('[Stripe] Checkout session created:', session);
             return res.status(200).json({ checkoutUrl: session.url });
         }
@@ -129,3 +155,4 @@ module.exports = {
         }
     },
 };
+exports.default = stripeController;

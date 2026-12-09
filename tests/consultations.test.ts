@@ -2,6 +2,15 @@ import request from 'supertest';
 import { app } from '../src/app';
 import { User } from '../src/models/user.model';
 import { Consultation } from '../src/models/consultation.model';
+import { Timeslot } from '../src/models/timeslot.model';
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  jest,
+} from '@jest/globals';
 
 describe('Consultation Routes', () => {
   let testToken: string;
@@ -34,16 +43,17 @@ describe('Consultation Routes', () => {
       compromised: false,
     });
 
+    const timeslot = await Timeslot.create({
+      selectedDate: '2026-10-26',
+      startTime: '10:00:00',
+      endTime: '10:30:00',
+    });
+
     // Create a test consultation
     const consultation = await Consultation.create({
       userId: user.user_id,
-      consultantId: consultant.user_id,
-      selectedDate: '2024-07-01',
-      startTime: '10:00',
-      endTime: '11:00',
+      timeslotId: timeslot.timeslot_id,
       resolutionStatus: 'pending',
-      isPaid: false,
-      hasRescheduled: false,
       chargeAmount: 0,
       notes: '',
     });

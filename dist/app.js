@@ -13,11 +13,11 @@ const body_parser_1 = __importDefault(require("body-parser"));
 require("reflect-metadata");
 const models_1 = require("./models");
 const stripeWebhook_route_1 = __importDefault(require("./routes/stripeWebhook.route"));
+const errorHandler_1 = require("./middleware/errorHandler");
 const authRoutes = require('./routes/authRoutes');
 const adminRoutes = require('./routes/adminRoutes');
 const consultationRoutes = require('./routes/consultationRoutes');
 const worksprintRoutes = require('./routes/worksprintRoutes');
-const stripeRoutes = require('./routes/stripeRoutes');
 const clientRoutes = require('./routes/clientRoutes');
 const actionItemRoutes = require('./routes/actionItemRoutes');
 exports.app = express();
@@ -46,7 +46,12 @@ const corsOptions = {
     },
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
+    allowedHeaders: [
+        'Content-Type',
+        'Authorization',
+        'X-Requested-With',
+        'idempotency-key',
+    ],
 };
 exports.app.use('/api/stripe/webhook', body_parser_1.default.raw({ type: 'application/json' }), stripeWebhook_route_1.default);
 exports.app.use(express.json());
@@ -70,5 +75,5 @@ exports.app.use('/api/admin', adminRoutes);
 exports.app.use('/api/consultations', consultationRoutes);
 exports.app.use('/api/client', clientRoutes);
 exports.app.use('/api/work-sprints', worksprintRoutes);
-exports.app.use('/api/stripe', stripeRoutes);
 exports.app.use('/api/action-items', actionItemRoutes);
+exports.app.use(errorHandler_1.errorHandler);

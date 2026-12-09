@@ -35,7 +35,7 @@ function isWorkingDayNotice(oldDate, now = new Date()) {
     return new Date(oldDate) >= oneDayLater;
 }
 // generates available time slots for a given date
-function generateAvailableTimeSlots(blockedTimeslots, sprints) {
+function generateAvailableTimeSlots(blockedTimeslots) {
     const allSlots = generateHourlySlots();
     const toMinutes = (time) => {
         const [hours, minutes] = time.split(':').map(Number);
@@ -45,10 +45,6 @@ function generateAvailableTimeSlots(blockedTimeslots, sprints) {
         ...blockedTimeslots.map((timeslot) => ({
             start: toMinutes(timeslot.startTime),
             end: toMinutes(timeslot.endTime),
-        })),
-        ...sprints.map((sprint) => ({
-            start: toMinutes(sprint.sprintStartTime),
-            end: toMinutes(sprint.sprintEndTime),
         })),
     ];
     // Final result: all time slots minus blocked ones
