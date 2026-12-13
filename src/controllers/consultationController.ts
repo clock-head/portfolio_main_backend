@@ -290,8 +290,11 @@ const consultationController = {
         success: true,
         message: 'Contact form submitted successfully.',
       });
-    } catch (error) {
+    } catch (error: unknown) {
       console.error('Error handling contact form:', error);
+      if (error instanceof Error) {
+        throw new Error('error sending email', error);
+      }
       return res
         .status(500)
         .json({ error: 'An error occurred while processing your request.' });
