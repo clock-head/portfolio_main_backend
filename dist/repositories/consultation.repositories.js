@@ -77,8 +77,21 @@ async function getUserConsultations(userId) {
     });
 }
 //  Create a new consultation
-async function createNewConsultation(consultationData, timeslotData) {
+async function createNewConsultation(consultationData, timeslotData, expiredConsultation) {
     return models_1.sequelize.transaction(async (transaction) => {
+        if (expiredConsultation) {
+            const [updated] = await models_1.Consultation.update({ resolutionStatus: 'expired' }, {
+                where: {
+                    consultation_id: expiredConsultation.consultation_id,
+                    userId: consultationData.userId,
+                    timeslotId: expiredConsultation.timeslotId,
+                    resolutionStatus: expiredConsultation.resolutionStatus,
+                },
+                transaction,
+            });
+            if (updated === 0)
+                return null;
+        }
         const timeslot = await findOrCreateTimeslot(timeslotData, transaction);
         if (timeslot.blocked) {
             throw new Error('The selected timeslot is no longer available.');

@@ -14,6 +14,10 @@ const date_fns_1 = require("date-fns");
 const bcrypt = require('bcrypt');
 const crypto = require('crypto');
 const models_1 = require("../models");
+function hasTimeslotStarted(timeslot, now) {
+    const date = new Date(timeslot.selectedDate).toISOString().split('T')[0];
+    return now.getTime() > new Date(`${date}T${timeslot.startTime}`).getTime();
+}
 const consultationController = {
     createConsultation: async (req, res) => {
         // typescript compiler is looking for a user object here
@@ -46,19 +50,25 @@ const consultationController = {
             }
             // 2. Guard: Active Booking Check
             const activeConsultation = await getActiveConsultation(user.user_id);
+            let expiredConsultation;
             if (activeConsultation) {
-                return res.status(409).json({
-                    message: 'You already have an active consultation booking.',
-                    options: {
-                        prompt: 'Would you like to reschedule?',
-                        // for the frontend
-                        choices: [
-                            { label: 'Reschedule', action: 'reschedule' },
-                            { label: 'Keep current timeslot', action: 'close_window' },
-                        ],
-                        currentConsultationBooking: activeConsultation,
-                    },
-                });
+                const existingTimeslot = activeConsultation.timeslot;
+                if (existingTimeslot && hasTimeslotStarted(existingTimeslot, utcDate)) {
+                    expiredConsultation = activeConsultation;
+                }
+                else {
+                    return res.status(409).json({
+                        message: 'You already have an active consultation booking.',
+                        options: {
+                            prompt: 'Would you like to reschedule?',
+                            choices: [
+                                { label: 'Reschedule', action: 'reschedule' },
+                                { label: 'Keep current timeslot', action: 'close_window' },
+                            ],
+                            currentConsultationBooking: activeConsultation,
+                        },
+                    });
+                }
             }
             // 3. Guard: Consecutive Cancellation Lockout
             const recentConsultations = await getRecentConsultations(user.user_id, 4);
@@ -163,7 +173,12 @@ const consultationController = {
                 endTime,
                 blocked: false,
             };
-            const newConsultation = await createNewConsultation(consultation, timeslot);
+            const newConsultation = await createNewConsultation(consultation, timeslot, expiredConsultation);
+            if (!newConsultation) {
+                return res.status(409).json({
+                    message: 'Your previous booking changed. Please try booking again.',
+                });
+            }
             return res
                 .status(201)
                 .json({ message: 'Booking created successfully.', newConsultation });
@@ -183,7 +198,7 @@ const consultationController = {
             // Here you would typically send the message to an email service or save it to a database
             // For this example, we'll just log it to the console
             console.log(`Contact form submitted by ${name} (${email}): ${message}`);
-            (0, emailService_1.sendEmail)({
+            await (0, emailService_1.sendEmail)({
                 to: 'operator@clockhead.dev',
                 subject: 'Contact Form Submission',
                 htmlContent: `<p>Name: ${name}</p><p>Email: ${email}</p><p>Message: ${message}</p>`,
@@ -197,6 +212,9 @@ const consultationController = {
         }
         catch (error) {
             console.error('Error handling contact form:', error);
+            if (error instanceof Error) {
+                throw new Error('error sending email', error);
+            }
             return res
                 .status(500)
                 .json({ error: 'An error occurred while processing your request.' });
@@ -252,7 +270,6 @@ const consultationController = {
                 console.log('no raw token');
                 return res.status(401).json({ message: 'No session token found.' });
             }
-            console.log(rawToken);
             const tokenHash = crypto
                 .createHash('sha256')
                 .update(rawToken)
@@ -278,10 +295,7 @@ const consultationController = {
                     .status(404)
                     .json({ message: 'no timeslot associated with this consultation.' });
             }
-            const date = new Date(timeslot.selectedDate);
-            const dateString = date.toISOString().split('T')[0]; // Format as YYYY-MM-DD
-            const dateStartTimeString = `${dateString}T${timeslot.startTime}`;
-            if (Date.now() > new Date(dateStartTimeString).getTime()) {
+            if (hasTimeslotStarted(timeslot, new Date())) {
                 return res.status(410).json({ message: 'Booking has expired.' });
             }
             return res.status(200).json({ consultation, timeslot });
