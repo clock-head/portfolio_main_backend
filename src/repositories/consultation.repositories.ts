@@ -97,8 +97,29 @@ async function getUserConsultations(userId: number) {
 async function createNewConsultation(
   consultationData: Omit<CreationAttributes<Consultation>, 'timeslotId'>,
   timeslotData: TimeslotCreationAttributes,
+  expiredConsultation?: Pick<
+    Consultation,
+    'consultation_id' | 'timeslotId' | 'resolutionStatus'
+  >,
 ) {
   return sequelize.transaction(async (transaction) => {
+    if (expiredConsultation) {
+      const [updated] = await Consultation.update(
+        { resolutionStatus: 'expired' },
+        {
+          where: {
+            consultation_id: expiredConsultation.consultation_id,
+            userId: consultationData.userId,
+            timeslotId: expiredConsultation.timeslotId,
+            resolutionStatus: expiredConsultation.resolutionStatus,
+          },
+          transaction,
+        },
+      );
+
+      if (updated === 0) return null;
+    }
+
     const timeslot = await findOrCreateTimeslot(timeslotData, transaction);
 
     if (timeslot.blocked) {

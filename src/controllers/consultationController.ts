@@ -62,6 +62,14 @@ interface AuthResponse extends Response {
   user?: User;
 }
 
+function hasTimeslotStarted(
+  timeslot: { selectedDate: string; startTime: string },
+  now: Date,
+) {
+  const date = new Date(timeslot.selectedDate).toISOString().split('T')[0];
+  return now.getTime() > new Date(`${date}T${timeslot.startTime}`).getTime();
+}
+
 const consultationController = {
   createConsultation: async (req: AuthRequest, res: AuthResponse) => {
     // typescript compiler is looking for a user object here
@@ -104,21 +112,25 @@ const consultationController = {
       // 2. Guard: Active Booking Check
 
       const activeConsultation = await getActiveConsultation(user.user_id);
+      let expiredConsultation: Consultation | undefined;
 
       if (activeConsultation) {
-        return res.status(409).json({
-          message: 'You already have an active consultation booking.',
-
-          options: {
-            prompt: 'Would you like to reschedule?',
-            // for the frontend
-            choices: [
-              { label: 'Reschedule', action: 'reschedule' },
-              { label: 'Keep current timeslot', action: 'close_window' },
-            ],
-            currentConsultationBooking: activeConsultation,
-          },
-        });
+        const existingTimeslot = activeConsultation.timeslot;
+        if (existingTimeslot && hasTimeslotStarted(existingTimeslot, utcDate)) {
+          expiredConsultation = activeConsultation;
+        } else {
+          return res.status(409).json({
+            message: 'You already have an active consultation booking.',
+            options: {
+              prompt: 'Would you like to reschedule?',
+              choices: [
+                { label: 'Reschedule', action: 'reschedule' },
+                { label: 'Keep current timeslot', action: 'close_window' },
+              ],
+              currentConsultationBooking: activeConsultation,
+            },
+          });
+        }
       }
 
       // 3. Guard: Consecutive Cancellation Lockout
@@ -255,7 +267,14 @@ const consultationController = {
       const newConsultation = await createNewConsultation(
         consultation,
         timeslot,
+        expiredConsultation,
       );
+
+      if (!newConsultation) {
+        return res.status(409).json({
+          message: 'Your previous booking changed. Please try booking again.',
+        });
+      }
 
       return res
         .status(201)
@@ -364,8 +383,6 @@ const consultationController = {
         return res.status(401).json({ message: 'No session token found.' });
       }
 
-      console.log(rawToken);
-
       const tokenHash = crypto
         .createHash('sha256')
         .update(rawToken)
@@ -399,11 +416,7 @@ const consultationController = {
           .json({ message: 'no timeslot associated with this consultation.' });
       }
 
-      const date = new Date(timeslot.selectedDate);
-      const dateString = date.toISOString().split('T')[0]; // Format as YYYY-MM-DD
-      const dateStartTimeString = `${dateString}T${timeslot.startTime}`;
-
-      if (Date.now() > new Date(dateStartTimeString).getTime()) {
+      if (hasTimeslotStarted(timeslot, new Date())) {
         return res.status(410).json({ message: 'Booking has expired.' });
       }
 
