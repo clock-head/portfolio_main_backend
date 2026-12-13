@@ -278,7 +278,7 @@ const consultationController = {
       // Here you would typically send the message to an email service or save it to a database
       // For this example, we'll just log it to the console
       console.log(`Contact form submitted by ${name} (${email}): ${message}`);
-      sendEmail({
+      await sendEmail({
         to: 'operator@clockhead.dev',
         subject: 'Contact Form Submission',
         htmlContent: `<p>Name: ${name}</p><p>Email: ${email}</p><p>Message: ${message}</p>`,

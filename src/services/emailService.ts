@@ -8,7 +8,7 @@ const SibApiV3Sdk = require('@sendinblue/client');
 const brevoClient = new SibApiV3Sdk.TransactionalEmailsApi();
 brevoClient.setApiKey(
   SibApiV3Sdk.TransactionalEmailsApiApiKeys.apiKey,
-  process.env.BREVO_API_KEY
+  process.env.BREVO_API_KEY,
 );
 
 interface emailInterface {
@@ -42,7 +42,7 @@ export async function sendEmail({
   } catch (error: any) {
     console.error(
       'Error sending email:',
-      error.response?.body || error.message
+      error.response?.body || error.message,
     );
 
     throw error;
@@ -53,7 +53,7 @@ export const sendVerificationEmail = async (
   to: string,
   token: string,
   senderName: string = 'Operator',
-  senderEmail: string = 'operator@clockhead.dev'
+  senderEmail: string = 'operator@clockhead.dev',
 ) => {
   const verifyUrl = `https://clockhead.dev/verify?token=${token}`;
   await sendEmail({
@@ -73,7 +73,7 @@ export const sendRecoveryEmail = async (
   to: string,
   token: string,
   senderName: string = 'Operator',
-  senderEmail: string = 'operator@clockhead.dev'
+  senderEmail: string = 'operator@clockhead.dev',
 ) => {
   const recoveryUrl = `https://clockhead.dev/reset-password?token=${token}&email=${to}`;
   await sendEmail({
@@ -91,7 +91,7 @@ export const sendRecoveryEmail = async (
 
 export const generateVerificationToken = async (
   email: string,
-  verificationType: VerificationScope
+  verificationType: VerificationScope,
 ) => {
   const user = await User.findOne({ where: { email: email.toLowerCase() } });
   if (!user) throw new Error('User not found.');
