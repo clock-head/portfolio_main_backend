@@ -31,6 +31,7 @@ const corsOrigins =
         process.env.FRONTEND_DOMAIN,
         process.env.FRONTEND_ORIGIN,
         process.env.FRONTEND_SUBDOMAIN,
+        process.env.FRONTEND_ADMIN_SUBDOMAIN,
       ].filter((origin): origin is string => Boolean(origin))
     : (
         process.env.DEV_FRONTEND_ORIGINS ||

@@ -31,6 +31,7 @@ const corsOrigins = process.env.NODE_ENV === 'production'
         process.env.FRONTEND_DOMAIN,
         process.env.FRONTEND_ORIGIN,
         process.env.FRONTEND_SUBDOMAIN,
+        process.env.FRONTEND_ADMIN_SUBDOMAIN,
     ].filter((origin) => Boolean(origin))
     : (process.env.DEV_FRONTEND_ORIGINS ||
         'http://localhost:5173,http://localhost:5174')
