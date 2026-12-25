@@ -6,7 +6,7 @@ import {
   PrimaryKey,
   AllowNull,
 } from 'sequelize-typescript';
-import { IpVerificationAttemptCreationAttributes } from '../types/VerificationAttempt';
+import { IpVerificationAttemptCreationAttributes } from '../types/IpVerificationAttempt';
 
 @Table({
   tableName: 'ip_verification_attempts',

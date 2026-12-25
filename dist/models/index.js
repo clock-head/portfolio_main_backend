@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.CheckoutAttempt = exports.Timeslot = exports.ActionItem = exports.Verification = exports.VerificationAttempt = exports.WorkSprint = exports.JobBooking = exports.Consultation = exports.Session = exports.User = exports.sequelize = void 0;
+exports.CheckoutAttempt = exports.Timeslot = exports.ActionItem = exports.Verification = exports.IpVerificationAttempt = exports.WorkSprint = exports.JobBooking = exports.Consultation = exports.Session = exports.User = exports.sequelize = void 0;
 const sequelize_typescript_1 = require("sequelize-typescript");
 const user_model_1 = require("./user.model");
 Object.defineProperty(exports, "User", { enumerable: true, get: function () { return user_model_1.User; } });
@@ -12,8 +12,8 @@ const job_booking_model_1 = require("./job_booking.model");
 Object.defineProperty(exports, "JobBooking", { enumerable: true, get: function () { return job_booking_model_1.JobBooking; } });
 const worksprint_model_1 = require("./worksprint.model");
 Object.defineProperty(exports, "WorkSprint", { enumerable: true, get: function () { return worksprint_model_1.WorkSprint; } });
-const verificationattempt_model_1 = require("./verificationattempt.model");
-Object.defineProperty(exports, "VerificationAttempt", { enumerable: true, get: function () { return verificationattempt_model_1.VerificationAttempt; } });
+const ipverificationattempt_model_1 = require("./ipverificationattempt.model");
+Object.defineProperty(exports, "IpVerificationAttempt", { enumerable: true, get: function () { return ipverificationattempt_model_1.IpVerificationAttempt; } });
 const verification_model_1 = require("./verification.model");
 Object.defineProperty(exports, "Verification", { enumerable: true, get: function () { return verification_model_1.Verification; } });
 const actionitem_model_1 = require("./actionitem.model");
@@ -74,7 +74,7 @@ const sequelize = new sequelize_typescript_1.Sequelize({
         consultation_model_1.Consultation,
         job_booking_model_1.JobBooking,
         worksprint_model_1.WorkSprint,
-        verificationattempt_model_1.VerificationAttempt,
+        ipverificationattempt_model_1.IpVerificationAttempt,
         verification_model_1.Verification,
         actionitem_model_1.ActionItem,
         timeslot_model_1.Timeslot,

@@ -100,9 +100,7 @@ module.exports = {
         }
         catch (err) {
             console.error('Login error:', err);
-            return res
-                .status(500)
-                .json({
+            return res.status(500).json({
                 error: err instanceof Error ? err.message : 'Internal server error.',
             });
         }

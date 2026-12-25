@@ -7,7 +7,7 @@ exports.VerificationService = void 0;
 const sequelize_1 = require("sequelize");
 const date_fns_1 = require("date-fns");
 const user_model_1 = require("../models/user.model");
-const verificationattempt_model_1 = require("../models/verificationattempt.model");
+const ipverificationattempt_model_1 = require("../models/ipverificationattempt.model");
 const verification_model_1 = require("../models/verification.model");
 const crypto_1 = __importDefault(require("crypto"));
 const MAX_INVALID_ATTEMPTS = 5;
@@ -23,18 +23,19 @@ class VerificationService {
     }
     async isIpBlocked() {
         console.log(`Checking if IP ${this.ip} is blocked for scope ${this.scope}`);
-        const attempt = await verificationattempt_model_1.VerificationAttempt.findOne({
+        const attempt = await ipverificationattempt_model_1.IpVerificationAttempt.findOne({
             where: { ip: this.ip, scope: this.scope },
         });
+        console.log(attempt);
         return !!(attempt?.lockedUntil && (0, date_fns_1.isAfter)(new Date(attempt.lockedUntil), new Date()));
     }
     async IncrementAttempts() {
         console.log(`Incrementing attempts for IP ${this.ip} and scope ${this.scope}`);
-        const attempt = await verificationattempt_model_1.VerificationAttempt.findOne({
+        const attempt = await ipverificationattempt_model_1.IpVerificationAttempt.findOne({
             where: { ip: this.ip, scope: this.scope },
         });
         if (!attempt) {
-            await verificationattempt_model_1.VerificationAttempt.create({
+            await ipverificationattempt_model_1.IpVerificationAttempt.create({
                 ip: this.ip,
                 scope: this.scope,
                 attempts: 1,
@@ -50,7 +51,7 @@ class VerificationService {
     }
     async resetIpAttempts() {
         console.log(`Resetting attempts for IP ${this.ip} and scope ${this.scope}`);
-        const attempt = await verificationattempt_model_1.VerificationAttempt.findOne({
+        const attempt = await ipverificationattempt_model_1.IpVerificationAttempt.findOne({
             where: { ip: this.ip, scope: this.scope },
         });
         if (attempt) {
@@ -60,7 +61,7 @@ class VerificationService {
         }
     }
     async findValidVerificationByToken(token) {
-        return verification_model_1.Verification.findOne({
+        return await verification_model_1.Verification.findOne({
             where: {
                 tokenHash: this.hashToken(token),
                 verificationType: this.scope,

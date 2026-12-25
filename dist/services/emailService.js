@@ -26,7 +26,10 @@ async function sendEmail({ to, subject, htmlContent, textContent = 'View this em
     }
 }
 const sendVerificationEmail = async (to, token, senderName = 'Operator', senderEmail = 'operator@clockhead.dev') => {
-    const verifyUrl = `https://clockhead.dev/verify?token=${token}`;
+    const domain = process.env.NODE_ENV === 'production'
+        ? 'https://clockhead.dev'
+        : 'localhost:5174';
+    const verifyUrl = `${domain}/verify?token=${token}`;
     await sendEmail({
         to,
         subject: 'Verify your email address',
@@ -41,7 +44,10 @@ const sendVerificationEmail = async (to, token, senderName = 'Operator', senderE
 };
 exports.sendVerificationEmail = sendVerificationEmail;
 const sendRecoveryEmail = async (to, token, senderName = 'Operator', senderEmail = 'operator@clockhead.dev') => {
-    const recoveryUrl = `https://clockhead.dev/reset-password?token=${token}&email=${to}`;
+    const domain = process.env.NODE_ENV === 'production'
+        ? 'https://clockhead.dev'
+        : 'localhost:5174';
+    const recoveryUrl = `${domain}/reset-password?token=${token}&email=${to}`;
     await sendEmail({
         to,
         subject: 'Reset your password',
