@@ -17,7 +17,7 @@ router.options('/send-password-recovery-email', (req, res) => {
 });
 router.post(
   '/send-password-recovery-email',
-  authController.sendPasswordRecoveryEmail
+  authController.sendPasswordRecoveryEmail,
 );
 router.patch('/reset-user-password', authController.resetUserPassword);
 

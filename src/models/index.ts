@@ -4,7 +4,7 @@ import { Session } from './session.model';
 import { Consultation } from './consultation.model';
 import { JobBooking } from './job_booking.model';
 import { WorkSprint } from './worksprint.model';
-import { VerificationAttempt } from './verificationattempt.model';
+import { IpVerificationAttempt } from './ipverificationattempt.model';
 import { Verification } from './verification.model';
 import { ActionItem } from './actionitem.model';
 import { Timeslot } from './timeslot.model';
@@ -65,7 +65,7 @@ const sequelize = new Sequelize({
     Consultation,
     JobBooking,
     WorkSprint,
-    VerificationAttempt,
+    IpVerificationAttempt,
     Verification,
     ActionItem,
     Timeslot,
@@ -80,7 +80,7 @@ export {
   Consultation,
   JobBooking,
   WorkSprint,
-  VerificationAttempt,
+  IpVerificationAttempt,
   Verification,
   ActionItem,
   Timeslot,

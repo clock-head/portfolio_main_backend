@@ -32,6 +32,7 @@ module.exports = {
     await queryInterface.removeColumn(
       'checkout_attempts',
       'checkout_attempt_id',
+      { transaction },
     );
   },
 };

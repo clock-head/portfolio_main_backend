@@ -12,7 +12,7 @@ import {
   sendRecoveryEmail,
   generateVerificationToken,
 } from '../services/emailService';
-import { VerificationAttempt } from '../models/verificationattempt.model';
+
 import { VerificationService } from '../services/VerificationService';
 import { Op } from 'sequelize';
 import { VERIFICATION_SCOPES } from '../types/verificationScopes';
@@ -20,6 +20,7 @@ import { VERIFICATION_SCOPES } from '../types/verificationScopes';
 const SESSION_DURATION = 24 * 60 * 60 * 1000; // 1 day in ms
 
 const MAX_INVALID_ATTEMPTS = 5;
+
 const LOCK_DURATION_MINUTES = 15;
 
 const signupSchema = z.object({
@@ -129,11 +130,9 @@ module.exports = {
       return res.status(200).json({ message: 'Login successful.', user: user });
     } catch (err: unknown) {
       console.error('Login error:', err);
-      return res
-        .status(500)
-        .json({
-          error: err instanceof Error ? err.message : 'Internal server error.',
-        });
+      return res.status(500).json({
+        error: err instanceof Error ? err.message : 'Internal server error.',
+      });
     }
   },
 

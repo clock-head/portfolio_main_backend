@@ -1,6 +1,6 @@
 import { VerificationScope } from './verificationScopes';
 
-export interface VerificationAttemptCreationAttributes {
+export interface IpVerificationAttemptCreationAttributes {
   ip: string;
   scope: VerificationScope;
   attempts: number;

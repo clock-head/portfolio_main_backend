@@ -1,7 +1,7 @@
 import { Op } from 'sequelize';
 import { addMinutes, isAfter } from 'date-fns';
 import { User } from '../models/user.model';
-import { VerificationAttempt } from '../models/verificationattempt.model';
+import { IpVerificationAttempt } from '../models/ipverificationattempt.model';
 import { Verification } from '../models/verification.model';
 import { VerificationScope } from '../types/verificationScopes';
 import crypto from 'crypto';
@@ -25,9 +25,11 @@ export class VerificationService {
 
   async isIpBlocked(): Promise<boolean> {
     console.log(`Checking if IP ${this.ip} is blocked for scope ${this.scope}`);
-    const attempt = await VerificationAttempt.findOne({
+    const attempt = await IpVerificationAttempt.findOne({
       where: { ip: this.ip, scope: this.scope },
     });
+
+    console.log(attempt);
 
     return !!(
       attempt?.lockedUntil && isAfter(new Date(attempt.lockedUntil), new Date())
@@ -36,14 +38,14 @@ export class VerificationService {
 
   async IncrementAttempts(): Promise<void> {
     console.log(
-      `Incrementing attempts for IP ${this.ip} and scope ${this.scope}`
+      `Incrementing attempts for IP ${this.ip} and scope ${this.scope}`,
     );
-    const attempt = await VerificationAttempt.findOne({
+    const attempt = await IpVerificationAttempt.findOne({
       where: { ip: this.ip, scope: this.scope },
     });
 
     if (!attempt) {
-      await VerificationAttempt.create({
+      await IpVerificationAttempt.create({
         ip: this.ip,
         scope: this.scope,
         attempts: 1,
@@ -59,7 +61,7 @@ export class VerificationService {
 
   async resetIpAttempts(): Promise<void> {
     console.log(`Resetting attempts for IP ${this.ip} and scope ${this.scope}`);
-    const attempt = await VerificationAttempt.findOne({
+    const attempt = await IpVerificationAttempt.findOne({
       where: { ip: this.ip, scope: this.scope },
     });
     if (attempt) {
@@ -70,9 +72,9 @@ export class VerificationService {
   }
 
   async findValidVerificationByToken(
-    token: string
+    token: string,
   ): Promise<Verification | null> {
-    return Verification.findOne({
+    return await Verification.findOne({
       where: {
         tokenHash: this.hashToken(token),
         verificationType: this.scope,
@@ -101,7 +103,7 @@ export class VerificationService {
       ) {
         verification.user.lockedUntil = addMinutes(
           new Date(),
-          LOCK_DURATION_MINUTES
+          LOCK_DURATION_MINUTES,
         );
         await verification.user.save();
       }
